@@ -1,0 +1,984 @@
+<!doctype html>
+<html lang="en" data-theme="paper">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>The Cost of Knowing — 5 Dec 2026</title>
+  <style>
+    /* Authentic @deemwar/ui tokens (packages/ui/src/themes/paper.ts, ink.ts, tokens.ts) */
+    :root, [data-theme="paper"] {
+      --dw-background: #f4f1ea;
+      --dw-surface: #faf7f2;
+      --dw-surface-raised: #fffdf8;
+      --dw-text: #1c1915;
+      --dw-text-muted: #5c5346;
+      --dw-border: #ddd4c4;
+      --dw-accent: #6b3f1f;
+      --dw-primary: #1c1915;
+      --dw-on-primary: #faf7f2;
+      --dw-success: #166534;
+      --dw-danger: #9f1239;
+      --dw-font-sans: Inter, "Noto Sans", system-ui, -apple-system, sans-serif;
+      --dw-font-serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+      --dw-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --dw-radius-card: 8px;
+      --dw-radius-control: 6px;
+    }
+    [data-theme="light"] {
+      --dw-background: #fafafa;
+      --dw-surface: #ffffff;
+      --dw-surface-raised: #ffffff;
+      --dw-text: #171717;
+      --dw-text-muted: #525252;
+      --dw-border: #e4e4e4;
+      --dw-accent: #171717;
+      --dw-primary: #171717;
+      --dw-on-primary: #ffffff;
+      --dw-success: #166534;
+      --dw-danger: #9f1239;
+    }
+    [data-theme="ink"] {
+      --dw-background: #0c1218;
+      --dw-surface: #141c24;
+      --dw-surface-raised: #1c2733;
+      --dw-text: #e7eef5;
+      --dw-text-muted: #9aafc2;
+      --dw-border: #2c3c4c;
+      --dw-accent: #9ec5ff;
+      --dw-primary: #e7eef5;
+      --dw-on-primary: #0c1218;
+      --dw-success: #86efac;
+      --dw-danger: #fda4af;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      background: var(--dw-background); color: var(--dw-text);
+      font-family: var(--dw-font-sans); overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    .deck { width: 100vw; height: 100vh; position: relative; transition: width 0.2s ease; }
+    .slide {
+      position: absolute; inset: 0;
+      padding: 5.5vh 6.5vw 9vh 6.5vw;
+      display: none; flex-direction: column; justify-content: center; align-items: center;
+      text-align: center; gap: 2rem; overflow-y: auto;
+    }
+    .slide.active { display: flex; }
+
+    .hero-number.neutral { color: var(--dw-text); font-size: clamp(3rem, 7vw, 6rem); }
+    .note { font-family: var(--dw-font-mono); font-size: 0.86rem; color: var(--dw-text-muted); margin: 0; letter-spacing: 0.02em; }
+    .ledger {
+      width: min(760px, 100%); display: grid; text-align: left;
+      border-top: 1px solid var(--dw-border);
+    }
+    .ledger .row {
+      display: grid; grid-template-columns: 1fr auto; gap: 1.5rem; align-items: baseline;
+      padding: 0.62rem 0.3rem; border-bottom: 1px solid var(--dw-border);
+      font-size: clamp(1.05rem, 1.7vw, 1.4rem);
+    }
+    .ledger .row span { color: var(--dw-text-muted); }
+    .ledger .row b { font-family: var(--dw-font-mono); font-weight: 600; color: var(--dw-text); text-align: right; font-variant-numeric: tabular-nums; }
+    .ledger .row.total span { color: var(--dw-text); font-weight: 600; }
+    .ledger .row.head span, .ledger .row.head b { font-family: var(--dw-font-mono); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--dw-accent); }
+    .ledger.two .row { grid-template-columns: 1fr 12ch 12ch; }
+    .ledger.three .row { grid-template-columns: 1fr 12ch 12ch 9ch; }
+    .placeholder {
+      width: min(900px, 100%); min-height: 34vh; box-sizing: border-box;
+      border: 2px dashed var(--dw-border); border-radius: var(--dw-radius-card);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.6rem;
+      color: var(--dw-text-muted); padding: 1.5rem;
+    }
+    .placeholder strong { font-family: var(--dw-font-mono); letter-spacing: 0.1em; color: var(--dw-accent); font-size: 0.9rem; }
+
+    .kicker {
+      font-family: var(--dw-font-mono);
+      font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.16em;
+      color: var(--dw-accent); font-weight: 600;
+    }
+    h1 {
+      font-family: var(--dw-font-serif);
+      font-size: clamp(3rem, 6.4vw, 5.6rem); line-height: 1.04; margin: 0;
+      letter-spacing: -0.028em; font-weight: 700; max-width: 18ch;
+      color: var(--dw-text);
+    }
+    h2 {
+      font-family: var(--dw-font-serif);
+      font-size: clamp(2rem, 3.8vw, 3.3rem); line-height: 1.12; margin: 0;
+      letter-spacing: -0.02em; font-weight: 700; max-width: 24ch;
+      color: var(--dw-text);
+    }
+    .hero-number {
+      font-family: var(--dw-font-serif);
+      font-size: clamp(4.2rem, 10vw, 8.6rem); line-height: 0.95; margin: 0;
+      letter-spacing: -0.04em; font-weight: 700; color: var(--dw-danger);
+    }
+    .hero-sub {
+      font-family: var(--dw-font-serif);
+      font-size: clamp(1.7rem, 3vw, 2.6rem); line-height: 1.2; margin: 0;
+      color: var(--dw-text); font-weight: 600;
+    }
+    .one-liner {
+      font-size: clamp(1.08rem, 1.65vw, 1.38rem); color: var(--dw-text-muted);
+      margin: 0; max-width: 58ch; line-height: 1.5;
+    }
+    code { font-family: var(--dw-font-mono); font-size: 0.92em; color: var(--dw-text); }
+
+    /* Clean editorial typographic rules & columns */
+    .cols-3, .cols-2 {
+      width: min(1020px, 100%);
+      display: grid; gap: 0;
+      border-top: 1px solid var(--dw-border);
+      border-bottom: 1px solid var(--dw-border);
+    }
+    .cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .col {
+      padding: 1.8rem 1.5rem;
+      display: flex; flex-direction: column; gap: 0.5rem; align-items: center;
+    }
+    .col + .col { border-left: 1px solid var(--dw-border); }
+    .col .num {
+      font-family: var(--dw-font-mono); font-size: 0.82rem;
+      letter-spacing: 0.12em; text-transform: uppercase; color: var(--dw-accent); font-weight: 600;
+    }
+    .col .big {
+      font-family: var(--dw-font-serif); font-size: clamp(1.65rem, 2.7vw, 2.45rem);
+      font-weight: 700; color: var(--dw-text); line-height: 1.08; letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+    .col .big.ok { color: var(--dw-success); }
+    .flow { display: flex; flex-direction: column; align-items: center; gap: 0.3rem; margin-top: 0.4rem; width: 100%; }
+    .flow span { font-size: 0.98rem; color: var(--dw-text-muted); text-align: center; line-height: 1.35; }
+    .flow span + span::before { content: "↓"; display: block; color: var(--dw-accent); font-family: var(--dw-font-mono); }
+    .flow span.hot { color: var(--dw-text); font-weight: 600; }
+    .col .title {
+      font-family: var(--dw-font-serif); font-size: clamp(1.35rem, 2.1vw, 1.8rem);
+      font-weight: 700; color: var(--dw-text); line-height: 1.15;
+    }
+    .col .title.ok { color: var(--dw-success); }
+    .col .desc { font-size: 1rem; color: var(--dw-text-muted); line-height: 1.4; }
+
+    /* Real framed terminal screenshot anchor */
+    .shot-frame {
+      width: min(980px, 100%);
+      background: var(--dw-surface-raised);
+      border: 1px solid var(--dw-border);
+      border-radius: var(--dw-radius-card);
+      padding: 0.5rem;
+      box-shadow: 0 18px 44px rgba(28, 25, 21, 0.12);
+    }
+    .shot-frame img {
+      width: 100%; max-height: 52vh; object-fit: contain;
+      border-radius: 5px; display: block; background: #000;
+    }
+    .hidden { display: none !important; }
+
+    .meta-row { display: flex; flex-wrap: wrap; gap: 0.65rem; justify-content: center; }
+    .tag {
+      padding: 0.4rem 0.9rem; border-radius: var(--dw-radius-control);
+      font-size: 0.95rem; font-weight: 500;
+      border: 1px solid var(--dw-border); background: var(--dw-surface);
+      color: var(--dw-text-muted);
+    }
+    .tag strong { color: var(--dw-text); }
+    .tag.accent { border-color: var(--dw-accent); color: var(--dw-accent); font-weight: 600; }
+    .tag button {
+      background: none; border: none; color: inherit; font: inherit; cursor: pointer; padding: 0;
+    }
+
+    /* Hidden Practice Transcript Drawer (press S or T; never shown by default) */
+    .script-drawer {
+      display: none;
+      position: fixed; top: 0; right: 0; bottom: 52px; width: min(460px, 40vw);
+      background: var(--dw-surface-raised); border-left: 1px solid var(--dw-border);
+      z-index: 30; flex-direction: column; text-align: left;
+    }
+    body.show-script .script-drawer { display: flex; }
+    body.show-script .deck { width: calc(100vw - min(460px, 40vw)); }
+    .script-head {
+      padding: 0.9rem 1.2rem; border-bottom: 1px solid var(--dw-border);
+      display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+      background: var(--dw-surface);
+    }
+    .script-head strong {
+      color: var(--dw-accent); font-family: var(--dw-font-mono);
+      font-size: 0.86rem; letter-spacing: 0.06em; text-transform: uppercase;
+    }
+    .timer-bar { display: flex; align-items: center; gap: 0.4rem; font-family: var(--dw-font-mono); font-size: 0.86rem; color: var(--dw-text); }
+    .timer-bar button {
+      background: var(--dw-surface-raised); color: var(--dw-text); border: 1px solid var(--dw-border);
+      border-radius: var(--dw-radius-control); padding: 0.22rem 0.5rem; cursor: pointer; font-size: 0.78rem;
+    }
+    .script-body {
+      padding: 1.15rem 1.25rem; overflow-y: auto; flex: 1;
+      display: flex; flex-direction: column; gap: 1.1rem; line-height: 1.6; font-size: 0.94rem;
+    }
+    .script-sec h4 {
+      margin: 0 0 0.45rem 0; font-family: var(--dw-font-mono);
+      font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.12em;
+      color: var(--dw-success);
+    }
+    .script-sec.do h4 { color: var(--dw-accent); }
+    .script-sec p { margin: 0 0 0.55rem 0; color: var(--dw-text); }
+    .script-sec ul { margin: 0; padding-left: 1.15rem; color: var(--dw-text-muted); }
+    .script-sec li { margin-bottom: 0.45rem; }
+    .spk {
+      display: inline-block; font-family: var(--dw-font-mono); font-size: 0.76rem;
+      font-weight: 700; padding: 0.1rem 0.4rem; border-radius: 4px; margin-right: 0.35rem;
+      background: var(--dw-surface); border: 1px solid var(--dw-border); color: var(--dw-accent);
+    }
+
+    .progress {
+      position: fixed; left: 0; bottom: 52px; height: 2px;
+      background: var(--dw-accent); transition: width 0.25s ease;
+    }
+    .footer {
+      position: fixed; left: 0; right: 0; bottom: 0; height: 52px;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 3vw; background: var(--dw-surface);
+      border-top: 1px solid var(--dw-border); font-size: 0.88rem; color: var(--dw-text-muted);
+    }
+    .nav-btns button {
+      background: var(--dw-surface-raised); color: var(--dw-text); border: 1px solid var(--dw-border);
+      border-radius: var(--dw-radius-control); padding: 0.3rem 0.7rem; cursor: pointer;
+      font-size: 0.84rem; margin-left: 0.35rem; font-family: var(--dw-font-sans);
+    }
+    .nav-btns button:hover { border-color: var(--dw-primary); }
+
+    @media (max-width: 780px) {
+      .cols-3, .cols-2 { grid-template-columns: 1fr; }
+      .col + .col { border-left: none; border-top: 1px solid var(--dw-border); }
+    }
+  
+    .spec-diagram { width: min(1100px, 100%); display: grid; grid-template-columns: 1.1fr 1fr; gap: 1.2rem; text-align: left; }
+    .sd-col { background: var(--dw-surface-raised); border: 1px solid var(--dw-border); border-radius: var(--dw-radius-card); padding: 1rem 1.2rem; display: flex; flex-direction: column; gap: 0.45rem; }
+    .sd-head { font-family: var(--dw-font-mono); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--dw-accent); font-weight: 600; margin-top: 0.3rem; }
+    .sd-row { display: grid; grid-template-columns: 1fr 3ch 15ch; gap: 0.8rem; align-items: baseline; padding: 0.35rem 0.5rem; border-radius: var(--dw-radius-control); font-size: 1rem; }
+    .sd-row span { font-family: var(--dw-font-mono); text-align: center; color: var(--dw-text-muted); }
+    .sd-row.ok b { color: var(--dw-success); } .sd-row.bad b { color: var(--dw-danger); }
+    .sd-row.bad { outline: 1px solid var(--dw-danger); }
+    .sd-path { display: flex; flex-direction: column; gap: 0.15rem; padding: 0.35rem 0.5rem; border-left: 3px solid var(--dw-border); font-size: 0.98rem; }
+    .sd-path b { font-family: var(--dw-font-mono); font-size: 0.85rem; color: var(--dw-danger); font-weight: 600; }
+    .sd-foot { font-size: 0.85rem; color: var(--dw-text-muted); margin-top: 0.3rem; line-height: 1.45; }
+  </style>
+</head>
+<body>
+  <div class="deck" id="deck">
+
+    <!-- 1 · Title: first visible state is the title and presenter names only -->
+    <section class="slide active" data-time="00:00–02:30">
+      <h1>The Cost of Knowing</h1>
+      <div class="meta-row">
+        <span class="tag"><strong>Muthukumaran Navaneethakrishnan</strong> &amp; <strong>Shaama Manoharan</strong></span>
+      </div>
+    </section>
+
+    <!-- 2 · A real Java project -->
+    <section class="slide" data-time="02:30–03:15">
+      <div class="kicker">A real Java project</div>
+      <h1>Gson</h1>
+      <p class="one-liner">Google's JSON library for Java · 249 Java files · pinned at <code>b3f4ca20</code></p>
+    </section>
+
+    <!-- 3 · The task: feature spec + diagram -->
+    <section class="slide" data-time="03:15–04:30">
+      <div class="kicker">The task</div>
+      <h2>Add a configurable maximum nesting depth</h2>
+      <p class="one-liner"><code>GsonBuilder.setMaxNestingDepth(int)</code> guards against excessively nested JSON. Too-deep input is rejected, never silently truncated.</p>
+      <p class="note">Written spec: 591 lines, 44.3 KB · plus a diagram</p>
+      <div class="spec-diagram">
+        <div class="sd-col">
+          <div class="sd-head">Depth = open containers · setMaxNestingDepth(2)</div>
+          <div class="sd-row ok"><code>1</code><span>0</span><b>accept</b></div>
+          <div class="sd-row ok"><code>[1, 2, 3]</code><span>1</span><b>accept</b></div>
+          <div class="sd-row ok"><code>{"a": [1]}</code><span>2</span><b>accept · = max</b></div>
+          <div class="sd-row bad"><code>{"a": [{"b": 1}]}</code><span>3</span><b>reject · max + 1</b></div>
+          <div class="sd-foot">Siblings don't add up: <code>[{},{},{}]</code> is depth 2 · default: no limit · <code>maxDepth &lt; 1</code> → IllegalArgumentException</div>
+        </div>
+        <div class="sd-col">
+          <div class="sd-head">Read paths</div>
+          <div class="sd-path"><code>fromJson(String | Reader | JsonElement)</code><b>JsonSyntaxException "nesting"</b></div>
+          <div class="sd-path"><code>newJsonReader(Reader)</code><b>IOException "nesting"</b></div>
+          <div class="sd-head">Write paths</div>
+          <div class="sd-path"><code>toJson(...) · toJsonTree(...)</code><b>JsonParseException</b></div>
+          <div class="sd-foot">POJO, Map, List and array each count as one level</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 · Open Terminal cue -->
+    <section class="slide" data-time="04:30–04:30">
+      <h1>Open Terminal</h1>
+    </section>
+
+    <!-- 5 · Baseline meter -->
+    <section class="slide" data-time="04:30–06:30">
+      <div class="kicker">Terminal 1 · the first run</div>
+      <h2>What the meter says</h2>
+      <div class="ledger">
+        <div class="row"><span>Input tokens (sent to the model)</span><b>1,350,941</b></div>
+        <div class="row"><span>Output tokens (written by the model)</span><b>25,276</b></div>
+        <div class="row"><span>Tool calls</span><b>22</b></div>
+      </div>
+      <p class="note">claude-sonnet-5-5 · one run · input and output tokens, counted from the recorded session</p>
+    </section>
+
+    <!-- 6 · Same task, ctx-optimize on -->
+    <section class="slide" data-time="06:30–08:00">
+      <div class="kicker">Terminal 2 · same task · separate worktree</div>
+      <h2>The same meter, second run</h2>
+      <div class="ledger three">
+        <div class="row head"><span></span><b>Terminal 1</b><b>Terminal 2</b><b>Change</b></div>
+        <div class="row"><span>Input tokens</span><b>1,350,941</b><b>535,501</b><b>−60.4%</b></div>
+        <div class="row"><span>Output tokens</span><b>25,276</b><b>15,266</b><b>−39.6%</b></div>
+        <div class="row"><span>Tool calls</span><b>22</b><b>14</b><b></b></div>
+      </div>
+      <p class="note">One run each · the two runs took different paths · not a promise</p>
+    </section>
+
+    <!-- 7 · Audience question -->
+    <section class="slide" data-time="08:00–09:30">
+      <h1>Why the difference?</h1>
+      <p class="note">One run each · different paths · correctness not verified</p>
+    </section>
+
+    <!-- 8 · Text search -->
+    <section class="slide" data-time="09:30–11:00">
+      <div class="kicker">A plain grep and find workflow</div>
+      <h2>Text search</h2>
+      <div class="hero-number neutral">810 lines</div>
+      <div class="hero-sub">106 KB back from one <code>rg -n toJson</code> on Gson.</div>
+      <p class="one-liner">grep and ripgrep match text. They do not know what a line means.</p>
+    </section>
+
+    <!-- 9 · Grammar + parser -->
+    <section class="slide" data-time="11:00–12:30">
+      <div class="kicker">Knowing what a symbol is</div>
+      <h2>Grammar and parser</h2>
+      <div class="cols-3">
+        <div class="col">
+          <span class="num">Parse</span>
+          <span class="title">Source to a syntax tree</span>
+          <span class="desc">A language grammar (Tree-sitter) turns each file into a tree.</span>
+        </div>
+        <div class="col">
+          <span class="num">Read</span>
+          <span class="title">Relationships from the tree</span>
+          <span class="desc">Tree-sitter parses the syntax. A graph builder then extracts symbols and calls.</span>
+        </div>
+        <div class="col">
+          <span class="num">Per language</span>
+          <span class="title">One grammar each</span>
+          <span class="desc">Java, Go, Python and more have grammars; coverage differs by language.</span>
+        </div>
+      </div>
+      <p class="one-liner">No server to run: the grammar reads the files directly.</p>
+    </section>
+
+    <!-- 10 · Code graph -->
+    <section class="slide" data-time="12:30–14:00">
+      <div class="kicker">Symbols and their relationships</div>
+      <h2>A code graph</h2>
+      <div class="cols-3">
+        <div class="col">
+          <span class="num">Build</span>
+          <span class="big">2.28 s</span>
+          <span class="desc">249 Java files · parsed with Tree-sitter grammars · 0 LLM calls</span>
+        </div>
+        <div class="col">
+          <span class="num">Ask</span>
+          <span class="big">~15 ms</span>
+          <span class="desc">callers and impact as <code>file:line</code>, not a grep chain</span>
+        </div>
+        <div class="col">
+          <span class="num">Limit</span>
+          <span class="big">recall 0.686</span>
+          <span class="desc">precision 0.993 on one Gson check · never trust it blindly</span>
+        </div>
+      </div>
+      <p class="one-liner">Targeted retrieval instead of looking everywhere. The agent decides whether to ask.</p>
+    </section>
+
+    <!-- 11 · What ctx-optimize does -->
+    <section class="slide" data-time="14:00–15:00">
+      <div class="kicker">02 · Output shrink</div>
+      <h2>The same test run, two ways</h2>
+      <div class="cols-2">
+        <div class="col">
+          <span class="num">Normal</span>
+          <span class="title">The whole log, every time</span>
+          <div class="flow">
+            <span>Run the tests: <code>go test -v</code>, 1,587 passing</span>
+            <span class="hot">Returned to the model as input: 4,565 lines, 192 KB, about 48K tokens (estimate)</span>
+            <span>Model</span>
+          </div>
+        </div>
+        <div class="col">
+          <span class="num">With output compression</span>
+          <span class="title">A preview, the rest on demand</span>
+          <div class="flow">
+            <span>Run the tests: <code>go test -v</code>, 1,587 passing</span>
+            <span>Full copy saved byte for byte on disk</span>
+            <span>Compressor keeps first, middle and last 3 lines, every error and warning line, original line numbers, <code>...</code> for omitted ranges</span>
+            <span class="hot">Returned to the model as input: 133 lines, 6.9 KB, about 1.7K tokens (estimate)</span>
+          </div>
+          <span class="desc">More needed: the exact lines can be recovered</span>
+        </div>
+      </div>
+      <p class="one-liner">One measured test run: 192 KB → 6.9 KB, −96.4% in size. Tokens estimated at 4 bytes each, not a tokenizer count.</p>
+    </section>
+
+    <!-- 13 · Image shrink -->
+    <section class="slide" data-time="15:00–16:00">
+      <div class="kicker">03 · Image shrink</div>
+      <h2>The same screenshot, two ways</h2>
+      <div class="cols-2">
+        <div class="col">
+          <span class="num">Normal</span>
+          <span class="title">The original, as it is</span>
+          <div class="flow">
+            <span>Read <code>screenshot.png</code> (1920×1080)</span>
+            <span class="hot">The original image is sent as input</span>
+            <span>~2,691 image tokens (estimate)</span>
+          </div>
+        </div>
+        <div class="col">
+          <span class="num">With image optimization</span>
+          <span class="title">A smaller copy</span>
+          <div class="flow">
+            <span>Read <code>screenshot.png</code></span>
+            <span>A hook swaps in a copy: long edge 1024 px, same aspect ratio, same format</span>
+            <span class="hot">1024×576 sent: ~777 image tokens (estimate), −71.1%</span>
+          </div>
+        </div>
+      </div>
+      <p class="one-liner">Image tokens follow pixel dimensions, not file size in bytes. An estimate from pixel tiles, not a tokenizer count.</p>
+    </section>
+
+    <!-- 12 · Output shrink -->
+    <section class="slide" data-time="16:00–17:30">
+      <div class="kicker">Terminal 2 was running</div>
+      <h1>ctx-optimize</h1>
+      <div class="cols-3">
+        <div class="col">
+          <span class="num">01</span>
+          <span class="title">Code graph</span>
+          <span class="desc">Queried when the agent chooses to</span>
+        </div>
+        <div class="col">
+          <span class="num">02</span>
+          <span class="title">Output shrink</span>
+          <span class="desc">A hook on big tool results</span>
+        </div>
+        <div class="col">
+          <span class="num">03</span>
+          <span class="title">Image shrink</span>
+          <span class="desc">A hook before images are sent</span>
+        </div>
+      </div>
+      <p class="note">Terminal 1 ran without it · setup for terminal 2 (2.47 s) was counted separately</p>
+    </section>
+
+    <!-- 14 · Recap -->
+        <!-- 15 · existing design system, new project -->
+    <section class="slide" data-time="17:30–18:10">
+      <div class="kicker">Act 2</div>
+      <div class="flow" style="margin-top:2em">
+        <div><div class="muted">Already exists</div><h2>ABC Design<br/>System</h2></div>
+        <div style="font-size:2.4em;align-self:center">→</div>
+        <div><div class="muted">New project</div><h2>customer-portal</h2></div>
+      </div>
+    </section>
+
+    <!-- 16 · one project -->
+    <section class="slide" data-time="18:10–18:50">
+      <div class="kicker">One project</div>
+      <h2>Point it at the repo.</h2>
+      <p class="one-liner">For a single project, reading the design system repo is a reasonable answer.</p>
+    </section>
+
+    <!-- 17 · many projects -->
+    <section class="slide" data-time="18:50–19:30">
+      <div class="kicker">Many projects</div>
+      <h2>Copy the CSS into each one?</h2>
+      <div class="cols-3">
+        <div class="col"><span class="num">Project A</span><span class="title">copy</span></div>
+        <div class="col"><span class="num">Project B</span><span class="title">copy</span></div>
+        <div class="col"><span class="num">Project C</span><span class="title">copy</span></div>
+      </div>
+      <p class="one-liner">Every copy can drift from the original.</p>
+    </section>
+
+    <!-- 18 · versioned library -->
+    <section class="slide" data-time="19:30–20:10">
+      <div class="kicker">The conventional answer</div>
+      <h2>Publish a versioned library.</h2>
+      <p class="one-liner">One source. Versions. A changelog. It is a good answer.</p>
+    </section>
+
+    <!-- 19 · agents complement -->
+    <section class="slide" data-time="20:10–20:40">
+      <h2>Agents complement it.<br/>They do not replace it.</h2>
+      <p class="one-liner">The library holds the parts. An agent can answer questions about them.</p>
+    </section>
+
+    <!-- 20 · two terminals (klark first appears) -->
+    <section class="slide" data-time="20:40–21:20">
+      <div class="kicker">Two terminals</div>
+      <h1>klark</h1>
+      <div class="cols-2">
+        <div class="col">
+          <span class="num">Existing</span>
+          <span class="title">Design-system agent</span>
+          <span class="desc">ABC Design System rules</span>
+        </div>
+        <div class="col">
+          <span class="num">New</span>
+          <span class="title">Project agent</span>
+          <span class="desc"><code>customer-portal</code> · no design files</span>
+        </div>
+      </div>
+      <div class="meta-row"><span class="tag">Fork of <strong>Herdr (Apache-2.0)</strong></span></div>
+    </section>
+
+    <!-- 21 · ask the other terminal -->
+    <section class="slide" data-time="21:20–22:50">
+      <div class="kicker">Ask the other terminal</div>
+      <h2>The project agent asks the design-system agent.</h2>
+      <p class="one-liner">“What does the Customer Management screen need?”</p>
+    </section>
+
+    <!-- 22 · Open Terminal cue -->
+    <section class="slide" data-time="22:50–22:50">
+      <h1>Open Terminal</h1>
+    </section>
+
+    <!-- 23 · no human relay -->
+    <section class="slide" data-time="22:50–23:50">
+      <div class="kicker">No human relay</div>
+      <div class="shot-frame">
+        <img src="images/klark-sessions.png" alt="Rehearsal capture: design-system agent on the left, project-a agent on the right, exchanging a message" />
+      </div>
+      <p class="note">Rehearsal capture · the agents surfaced a contrast conflict for a person to decide</p>
+    </section>
+
+    <!-- 24 · another project -->
+    <section class="slide" data-time="23:50–24:20">
+      <div class="kicker">Optional · another project</div>
+      <h2>An analytics dashboard asks the same agent.</h2>
+    </section>
+
+    <!-- 25 · browser UI, local -->
+    <section class="slide" data-time="24:20–25:20">
+      <div class="kicker">Not everyone likes terminals</div>
+      <h2>The same agents, in a browser.</h2>
+      <p class="one-liner">One link. Open it in a browser.</p>
+      <div class="meta-row"><span class="tag accent">Live Demo → Browser</span></div>
+    </section>
+
+    <!-- 26 · Open Terminal cue -->
+    <section class="slide" data-time="25:20–25:20">
+      <h1>Open Terminal</h1>
+    </section>
+
+    <!-- 27 · hub is a container -->
+    <section class="slide" data-time="25:20–26:20">
+      <div class="kicker">The hub</div>
+      <h2>klarkhub is one container.</h2>
+      <div class="cols-3">
+        <div class="col"><span class="num">Port</span><span class="title">7470</span><span class="desc">plain HTTP</span></div>
+        <div class="col"><span class="num">State</span><span class="title">/data</span><span class="desc">one replica</span></div>
+        <div class="col"><span class="num">Sign-in</span><span class="title">your choice</span><span class="desc">set the admin password</span></div>
+      </div>
+      <p class="note">Documented in the klark repo: <code>docs/deploy.md</code></p>
+    </section>
+
+    <!-- 28 · phone over private network -->
+    <section class="slide" data-time="26:20–27:30">
+      <div class="kicker">On your phone</div>
+      <h2>Over a private network.</h2>
+      <p class="one-liner">Our own hub, our own VPN. Answer an agent while you are away.</p>
+      <div class="meta-row"><span class="tag accent">Live Demo → Phone</span><span class="tag">[PLACEHOLDER · hub address on the VPN, to confirm]</span></div>
+    </section>
+
+    <!-- 29 · finale opener -->
+    <section class="slide" data-time="27:30–28:00">
+      <h1>What if I don't want to type?</h1>
+    </section>
+
+    <!-- 30 · post-quantum -->
+    <section class="slide" data-time="28:00–28:45">
+      <div class="kicker">A real project</div>
+      <h2>Post-quantum cryptography</h2>
+      <p class="one-liner">Traffic recorded today could be decrypted later. Post-quantum algorithms run alongside the classical ones.</p>
+    </section>
+
+    <!-- 31 · tender placeholder -->
+    <section class="slide" data-time="28:45–29:30">
+      <div class="kicker">The tender</div>
+      <div class="placeholder">
+        <strong>PLACEHOLDER · government post-quantum tender</strong>
+        <span>Issuer, document title, date and URL to be verified before this is shown.</span>
+      </div>
+    </section>
+
+    <!-- 32 · UniComm -->
+    <section class="slide" data-time="29:30–30:30">
+      <div class="kicker">UniComm · prototype</div>
+      <h2>Post-quantum alongside classical</h2>
+      <div class="cols-3">
+        <div class="col"><span class="num">hybrid · default</span><span class="title">PQ first</span><span class="desc">X25519MLKEM768, classical fallback</span></div>
+        <div class="col"><span class="num">pq-required</span><span class="title">PQ only</span><span class="desc">refuses classical peers</span></div>
+        <div class="col"><span class="num">cnsa2</span><span class="title">ML-KEM-1024</span><span class="desc">an alignment target, not a certification</span></div>
+      </div>
+      <p class="note">Prototype · not audited · not certified by any government</p>
+    </section>
+
+    <!-- 33 · expose agent via Deemwar MCP Terminal -->
+    <section class="slide" data-time="30:30–31:30">
+      <div class="kicker">Expose the agent</div>
+      <h2>Deemwar MCP Terminal</h2>
+      
+      <p class="one-liner">Set up before the talk, behind sign-in.</p>
+    </section>
+
+    <!-- 34 · voice -->
+    <section class="slide" data-time="31:30–33:00">
+      <div class="kicker">Switch to ChatGPT voice</div>
+      <h1>Ask by voice.</h1>
+    </section>
+
+    <!-- 35 · bounded task -->
+    <section class="slide" data-time="33:00–34:00">
+      <div class="kicker">Only if authorized</div>
+      <h2>One small task, with a boundary.</h2>
+      <p class="one-liner">Isolated worktree · no push · no merge · reviewed before it counts.</p>
+    </section>
+
+    <!-- 36 · aos brightness -->
+    <section class="slide" data-time="34:00–34:45">
+      <div class="kicker">AOS</div>
+      <h2>Dim this MacBook's screen.</h2>
+      <p class="one-liner">The laptop display, not the phone's. Then restore it.</p>
+    </section>
+
+    <!-- 37 · whatsapp triage -->
+    <section class="slide" data-time="34:45–35:45">
+      <div class="kicker">WhatsApp</div>
+      <h2>Triage demo messages.</h2>
+      <p class="one-liner">A test group with made-up messages. No private chats on screen.</p>
+    </section>
+
+    <!-- 38 · drafts -->
+    <section class="slide" data-time="35:45–36:45">
+      <h2>Draft the replies. Then review them.</h2>
+    </section>
+
+    <!-- 39 · approval -->
+    <section class="slide" data-time="36:45–37:30">
+      <h2>Nothing is sent without a yes.</h2>
+      <p class="one-liner">Approved drafts go only to the test group.</p>
+    </section>
+
+    <!-- Slide 9: Closing -->
+    <section class="slide" data-time="40–45 min">
+      <div class="kicker">Takeaways</div>
+      <h1>Measure. Structure. Share.</h1>
+      <div class="cols-3">
+        <div class="col">
+          <span class="num">01</span>
+          <span class="title">Measure</span>
+          <span class="desc">Real token bills + hidden tests, including where tools lose</span>
+        </div>
+        <div class="col">
+          <span class="num">02</span>
+          <span class="title ok">Structure</span>
+          <span class="desc">Code graph for accuracy, shrink large outputs with exact recovery</span>
+        </div>
+        <div class="col">
+          <span class="num">03</span>
+          <span class="title">Share</span>
+          <span class="desc">Keep specialist agents warm and let sessions talk directly</span>
+        </div>
+      </div>
+      <p class="one-liner">Muthukumaran Navaneethakrishnan &amp; Shaama Manoharan · Questions?</p>
+    </section>
+
+  </div>
+
+  <!-- Hidden Practice Transcript Drawer (press S or T; never shown by default) -->
+  <aside class="script-drawer" id="scriptDrawer" aria-label="Co-presenter practice script">
+    <div class="script-head">
+      <div>
+        <strong id="scriptTitle">Script · 1 / 8</strong>
+        <div id="scriptTime" style="font-size:0.8rem;color:var(--dw-text-muted);">00–02 min</div>
+      </div>
+      <div class="timer-bar">
+        <span id="swDisplay">00:00</span>
+        <button type="button" id="swToggle" onclick="toggleTimer()">Start</button>
+        <button type="button" onclick="resetTimer()">Reset</button>
+        <button type="button" onclick="toggleScript()">✕</button>
+      </div>
+    </div>
+    <div class="script-body">
+      <div class="script-sec say">
+        <h4>What to Say (Muthu &amp; Shaama)</h4>
+        <div id="scriptSay"></div>
+      </div>
+      <div class="script-sec do">
+        <h4>What to Do (Stage &amp; Fallback)</h4>
+        <div id="scriptDo"></div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="progress" id="progress"></div>
+  <div class="footer">
+    <div>The Cost of Knowing · Muthukumaran Navaneethakrishnan &amp; Shaama Manoharan · 5 Dec 2026</div>
+    <div id="slideMeta">1 / 8</div>
+    <div class="nav-btns">
+      <button type="button" onclick="cycleTheme()" id="themeBtn">Theme: paper</button>
+      <button type="button" onclick="toggleScript()">Script (S)</button>
+      <button type="button" onclick="go(-1)">← Prev</button>
+      <button type="button" onclick="go(1)">Next →</button>
+    </div>
+  </div>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const THEMES = ['paper', 'light', 'ink'];
+    let themeIdx = 0;
+    let idx = 0;
+
+    function cycleTheme() {
+      themeIdx = (themeIdx + 1) % THEMES.length;
+      const t = THEMES[themeIdx];
+      document.documentElement.setAttribute('data-theme', t);
+      document.getElementById('themeBtn').textContent = `Theme: ${t}`;
+    }
+
+    const SCRIPTS = [
+      {
+        say: ["<span class=\"spk\">SAY</span>Title slide is up from the start. Greet the room: Chennai Sangamam, and introduce Muthukumar and Shama. Then, over it, ask your three questions in your own words: 1. How many of you have been using AI for writing code? 2. How many of you think that your AI budget, whether it comes from you or your company, is not enough? 3. How many of you know where your budget is actually going? Is it being spent on what you really need, or is some of it going to waste?","<span class=\"spk\">SAY</span>Then, in your own words: is that budget enough, and where does the cost go: input, output, or something else? 'We will see what actually happens. There is no guarantee of savings.'"],
+        do: ["Title and presenter names only: no subtitle, no date, no question marks. The questions are spoken, not on screen.","One Next goes to the next slide (Gson).","Exactly three questions. No product names. No savings figure."]
+      },
+      {
+        say: ["<span class=\"spk\">SAY</span>A real Java project: Gson (say 'Jason'). Google's JSON library. 249 Java files, pinned commit b3f4ca20."],
+        do: ["Say 'Jason'. Nothing beyond what is on screen."]
+      },
+      {
+        say: ["<span class=\"spk\">SAY</span>Here is the task we gave the agent: add a configurable maximum nesting depth, GsonBuilder.setMaxNestingDepth. It guards against excessively nested JSON: too-deep input is rejected with an exception, not silently truncated. A 591-line written spec, 44.3 KB, and a diagram."],
+        do: ["PLACEHOLDER: the nesting-depth diagram (big-spec-diagram.png) does not exist. Both arms were sent ctx-ab-demo/assets/spec-diagram.png, an unrelated UTF-16 surrogate-validation diagram: if shown, say it is the diagram attached to the prompt, never as a nesting-depth diagram (cue sheet D2).","The spec is prepared for the test (ctx-ab-demo/BIG_SPEC.md, generated by make_big_spec.py), not an upstream Gson document. Spec: input deeper than maxDepth MUST be rejected with an exception.","Completed feature: not shown. The arm worktrees under ~/ctxo-ab-gson-work/wt are reused (branches named ab-masked-*) and correctness is unverified, so do not present them as the finished feature.","Reveal-after-aha: do NOT say CTX Optimize, ctx-optimize or optimised until slide 11.","STAGE CUE: rehearsal/cue-sheet-v1.md C1 (spec/diagram, only if asked) and C2 (first command, terminal 1: cd /tmp/talk/terminal1 && git diff --stat -- gson UserGuide.md). Read decisions D1 (counts vs code on disk) and D2 (diagram) there first."]
+      },
+      {
+        say: [],
+        do: ["STAGE CUE, NOT SPOKEN. One transition to the live terminals: Terminal 1 first, then Terminal 2. Full cue with expected output and fallback: rehearsal/cue-sheet-v1.md, slide 4. Read decisions D1 to D4 there first (counts vs code on disk, missing diagram, live re-run, window names).","Terminal 1, commands in order: (1) cd /tmp/talk/terminal1  (2) git diff --stat -- gson UserGuide.md  (3) jq -r '\"input tokens   \\(.tokens.input+.tokens.cache_read+.tokens.cache_write)\\noutput tokens  \\(.tokens.output)\\ntool calls     \\(.tool_calls_total)\"' /tmp/talk/run1.usage.json","Terminal 2, commands in order: (1) cd /tmp/talk/terminal2  (2) git diff --stat -- gson UserGuide.md | tail -1  (3) jq -r '\"input tokens   \\(.tokens.input+.tokens.cache_read+.tokens.cache_write)\\noutput tokens  \\(.tokens.output)\\ntool calls     \\(.tool_calls_total)\"' /tmp/talk/run2.usage.json . Always keep the path filter in terminal 2. Never show folder, branch, ls or an unfiltered git status there.","Prerequisites: backstage prep P0 in the cue sheet (neutral links /tmp/talk/terminal1 and terminal2 to ~/ctxo-ab-gson-work/wt/arm-baseline and arm-ctx; copies of runs/big-task-1 usage files as /tmp/talk/run1.usage.json and run2.usage.json; two Ghostty windows titled Terminal 1 and Terminal 2; prompt set to a bare dollar sign). jq and git needed. Nothing is run live against a model.","Expected: Terminal 1 shows 7 files changed, 194 insertions, 1 deletion, then input tokens 1350941, output tokens 25276, tool calls 22. Terminal 2 shows 6 files changed, 145 insertions, 3 deletions, then 535501, 15266, 14.","Fallback: skip the terminals and press Next: the next two slides carry the same counts. Say only that the two runs took different paths."]
+      },
+      {
+        say: ["<span class=\"spk\">SAY</span>Terminal 1, the first run. Read it in your own words: about 1.35 million input tokens, that is everything sent to the model, and about 25 thousand output tokens, that is what the model wrote. 22 tool calls."],
+        do: ["Counting basis (disclose if asked, not on the slide): input = uncached input 40 + cache read 1,268,037 + cache write 82,864 = 1,350,941. Output = 25,276. No cache labels on main slides (owner, 2026-12-04). Detail: rehearsal/backup-notes.md.","Cost is not shown on slides (owner). Wall time (177 s) is backup only: it is a single run, so do not present it as a latency result.","Source: ctx-ab-demo/runs/big-task-1 (arm-baseline.usage.json).","STAGE CUE: cue sheet C3: cd /tmp/talk/terminal1 and the jq counts line on /tmp/talk/run1.usage.json. Fallback: read slide 5."]
+      },
+      {
+        say: ["<span class=\"spk\">SAY</span>Terminal 2: the same task, on a separate worktree. Same two counts, shown neutrally: about 535 thousand input tokens, about 15 thousand output tokens, 14 tool calls. Let people read it.","<span class=\"spk\">SAY</span>Say plainly: about 60 percent fewer input tokens and about 40 percent fewer output tokens in this pair. One run each, different paths. We are not claiming the same result, and it is not a promise."],
+        do: ["Private: terminal 2 is the CTX Optimize run; do not name it before slide 11. Input 1,350,941 to 535,501 (-60.4%); output 25,276 to 15,266 (-39.6%), computed from the recorded counts; tool calls 22 to 14. Input counting basis: uncached + cache read + cache write (28 + 487,129 + 48,344 = 535,501).","Latency: wall time was 177 s vs 102 s, but these are single runs on different paths, so say at most that fewer tokens may mean less waiting. No number, no claim.","Same prompt and model: both arms were sent the one PROMPT.sent.txt and both usage files list claude-sonnet-5-5 (ctx-ab-demo/runs/big-task-1). Correctness is NOT verified for this pair: the stored grader checked unrelated files and reported compiled:false for both. No same-result claim. Do not show or say costs.","STAGE CUE: cue sheet C4: cd /tmp/talk/terminal2, always with the path filter (-- gson UserGuide.md), then the jq counts line on /tmp/talk/run2.usage.json. Never show folder or branch names, ls, or an unfiltered git status in terminal 2.","CAUTION (cue sheet D1): the code on disk in the terminals comes from a later run than the counts on this slide. Do not say this diff produced these counts."]
+      },
+      {
+        say: ["<span class=\"spk\">SAY</span>Ask the room: why the difference? Take a few answers. Do not give ours yet."],
+        do: ["Data-backed candidates only: fewer tool calls (22 vs 14), less text written by the model, fewer input tokens. All confounded by different solution paths: n=1 per arm.","The spec + diagram trial is a caution: only image shrink fired there, so do not credit the code graph for savings."]
+      },
+      {
+        say: ["<span class=\"spk\">SAY</span>Take a plain grep and find workflow: search the text, open files, search again. Many agents have their own navigation tools too, so this is the plain workflow, not a claim that agents lack anything. On Gson, one rg -n toJson returns 810 lines, 106 KB. Text matching does not know what a line means."],
+        do: ["Source: ctx-ab-demo/BENCHMARK_TABLES.md (106,283 B, raw output before any shrink).","Owner correction 2026-12-04: say 'a plain grep and find workflow'. Do not say all agents lack navigation capability."]
+      },
+      {
+        say: ["<span class=\"spk\">SAY</span>How can a tool know what a symbol is, without just searching text? A grammar and a parser. Tree-sitter grammars turn each source file into a syntax tree. Tree-sitter only parses the syntax; a separate graph builder, next slide, extracts the relationships such as who calls what.","<span class=\"spk\">SAY</span>No server needs to be running. There is one grammar per language, so how well it works depends on the language."],
+        do: ["Owner decision 2026-12-04: no language-server content here; this slide is only grammar and parser.","Wording: Tree-sitter parses syntax; the graph builder extracts relationships. If you use the Ctrl-click go-to-definition analogy, it is only a familiar picture of 'jump to what this name means'. It is not evidence that editors use Tree-sitter for navigation.","Verified against ctx-optimize v0.18.2 help and skill: 12 embedded Tree-sitter languages (go, python, javascript, typescript, tsx, java, c, cpp, csharp, rust, zig, sql); others via 'ctx-optimize languages add <name|tree-sitter grammar url>'. Say 'Tree-sitter' only; do not say ctx-optimize on this slide (reveal is slide 11).","No claim about accuracy or completeness: the slide 10 limit (recall 0.686 on one Gson check) still applies."]
+      },
+      {
+        say: ["<span class=\"spk\">SAY</span>A code graph: symbols and the relationships between them. On Gson it builds in 2.28 s for 249 files with no LLM, and answers a caller or impact question in about 15 ms as file:line.","<span class=\"spk\">SAY</span>It has limits: recall 0.686 on one Gson check, precision 0.993. Targeted retrieval instead of looking everywhere, but the agent decides whether to ask."],
+        do: ["Tree-sitter gives the syntax trees; the graph builder extracts the relationships (symbols, calls) from them.","Graph calls: 1 in the large run, 0 in the spec + diagram trial. Do not credit the graph for any saving above.","Other tools build code graphs too. Graphify exists (web search 2026-12-03: open source, tree-sitter based, calls/imports/inheritance as edges) but several repos share that name: say 'for example Graphify' at most, no feature claims. Not on the slide.","Figures: ctx-ab-demo/BENCHMARK_TABLES.md (graph build 2.28 s cold, queries 14.7 to 17.6 ms)."]
+      },
+      {
+        say: ["<span class=\"spk\">SAY</span>Output shrink, side by side. Normal: the agent runs the test suite and the whole log, 4,565 lines, 192 kilobytes, about 48 thousand tokens by the estimate, goes back to the model as input, even though every test passed. With output compression: the full log is saved byte for byte on disk. A compressor, no model, keeps a preview: the first, middle and last lines, every error and warning line, the original line numbers, and dots where lines are omitted. That preview, 133 lines, 6.9 kilobytes, about 1.7 thousand tokens, goes to the model as input. If the agent needs more, read-lines returns the exact lines. Small outputs pass through."],
+        do: ["Measured 2026-12-04: go test -v -count=1 ./internal/... on a Go repo (it is ctx-optimize's own repo: do not say so before the reveal), exit 0, 1,587 PASS, 0 FAIL; 192,406 B / 4,565 lines to 6,872 B / 133 lines via ctx-optimize compress (-96.4%). Evidence: rehearsal/evidence/output-shrink-test-run-2026-12-04/. Token figures are bytes/4 (48,102 and 1,718), not a tokenizer count: say estimate. This is tool output returned to the model as INPUT, not model output. If asked about failures: a FAILING command is delivered in full, not shrunk.","Latency: smaller tool results may mean less for the model to read and possibly less waiting. There is no comparable latency measurement for this read: say it only as a possibility, no number.","Verified against ctx-optimize v0.18.2 (config input-compress, help for compress and read-lines, skill references/compress.md): defaults lines=25 (pass through up to this many lines unless longer than bytes=8192), max-lines=100 preview budget, line-bytes=400 clip; preview = first/middle/last three lines + error/warning/verdict lines with original numbers; artifact saved byte for byte; read-lines recovers exact ranges. The owner 500 lines is only an illustration, NOT a default. A one-line JSON result shows an outline plus a pretty copy instead.","Caveats if asked: off until switched on (config input-compress on); a failing Claude command (non-zero exit) is delivered in full and not replaced; the preview can omit lines the agent needs, hence read-lines. Large run: 13 decisions, 5 compressed, 83.9 KB to 40.2 KB (est ~11.2K tokens, bytes/4); in the spec + diagram trial: 0 compressed. rg -n toJson: 106,283 to 14,670 B (-86.2%)."]
+      },
+      {
+        say: ["<span class=\"spk\">SAY</span>Image shrink, side by side. Normal: the agent reads a 1920 by 1080 screenshot and the original goes up as input, about 2,691 image tokens by the estimate. With image optimization: a hook swaps in a smaller copy, long edge 1024, same shape, same format: 1024 by 576, about 777 image tokens, roughly 71 percent fewer by the estimate. Image tokens follow the pixel size, not the file size. Your original file is untouched."],
+        do: ["Verified in ctx-optimize source (internal/imgshrink, hook_pretool.go) and help: a pre-tool hook on an image read (Claude Read; Devin read/view_image) rewrites the path to a shrunk copy when the long edge is over the cap (default 1024, config image-max-edge). Aspect ratio kept; deterministic area-average (box) resize; re-encoded in the same format (JPEG quality 85 / PNG); copy stored by content hash under the store artifacts/images, removed after 7 days; the original is never touched.","Tokens vs bytes: the source states image tokens follow pixel dimensions, not file bytes, so never quote a byte size as a token count. The only token figure is the estimate ceil(w/28) x ceil(h/28): 69x39 = 2,691 and 37x21 = 777 (-71.1%, ctx-ab-demo/BENCHMARK_TABLES.md; seen live in compress.ndjson). Not a tokenizer count, not a bill. No OCR.","Passes through unchanged: already within the cap; GIF, WebP, BMP, TIFF, HEIC; corrupt files; files over 64 MB or 40 million pixels. @file mentions and pasted images are attached before any hook runs and are NOT shrunk. Fine text can blur at 1024: raise the edge (for example --edge 1568). Off until switched on (config input-compress image on).","Latency: a smaller image may mean less to process; possibility only, no measurement, no number. Do not quote 55 to 60% billed savings: that line in SPEAKER_SCRIPT.md is not verified here. In the spec + diagram trial this was the only mechanism that fired.","Bytes vs tokens, concrete: in the offline fixture the shrunk copy is 145,680 B against 81,294 B for the original, larger in bytes but fewer tokens (2,691 to 777, estimate). Source: demo-cost-of-knowing/fallback/results.md. Optional replay cue: cue sheet slides 12-13."]
+      },
+      {
+        say: ["<span class=\"spk\">SAY</span>Reveal now: terminal 2 was running ctx-optimize, terminal 1 was not. Everything you just saw is what it does. Three things: the code graph, used when the agent chooses to; output shrink, a hook on large tool results; image shrink, a hook before an image is sent."],
+        do: ["Compression hooks are off by default and are switched on in config (ctx-optimize config input-compress on).","First time the name ctx-optimize appears on the deck. Say the 2.47 s setup for terminal 2 was counted separately."]
+      },
+      {
+        say: ["<span class=\"spk\">SAY</span>We have an existing design system, the ABC Design System, and a new project, customer-portal, that has to follow it."],
+        do: ["Names are from ~/klark-stage-demo (design-system/CLAUDE.md, project-a/FEATURE_SPEC.md). No product name yet."]
+      },
+      {
+        say: ["<span class=\"spk\">SAY</span>For one project, pointing the agent at the design system repo is reasonable. Say that honestly."],
+        do: ["Do not oversell klark here."]
+      },
+      {
+        say: ["<span class=\"spk\">SAY</span>Now say there are many projects. Copy the CSS into each one, and each copy can drift."],
+        do: ["'Can drift' is reasoning, not a measurement."]
+      },
+      {
+        say: ["<span class=\"spk\">SAY</span>The conventional answer is a versioned library. One source, versions, a changelog. That is a good approach."],
+        do: ["Say it is good. Do not argue against it."]
+      },
+      {
+        say: ["<span class=\"spk\">SAY</span>Agents complement the library, they do not replace it. The library holds the parts; an agent can answer questions about them."],
+        do: ["Owner's position, not a measured claim."]
+      },
+      {
+        say: ["<span class=\"spk\">SAY</span>Two terminals. On the left, the existing design-system agent. On the right, the new project's agent with no design files. This is klark, a fork of Herdr, Apache-2.0."],
+        do: ["First time the name klark appears. Credit Herdr aloud.","Both FEATURE_SPEC.md and the live Klark session use design-system/design-system (ABC Design System). See rehearsal/demo-runbook-klark-magic.md."]
+      },
+      {
+        say: ["<span class=\"spk\">SAY</span>Slowly: the new project's agent asks the old terminal directly about the UI. Read the command aloud, press Enter, then wait for the reply."],
+        do: ["Live: klark msg send --wait-reply 60 design-system/design-system \"...\" (suggested wording; change freely).","Confirm the address first with klark msg ls --local. Failure path and fallback: see rehearsal/demo-runbook-klark-magic.md."]
+      },
+      {
+        say: [],
+        do: ["STAGE CUE, NOT SPOKEN. Open Terminal: the project agent asks the design-system agent. Full cue, expected result and failure path: rehearsal/cue-sheet-v1.md, slide 22.","Where: live agents seen today with klark msg ls --local: deemwar-one-os/kaveri-design-system (folder ~/.klark/worktrees/chennaisangamam/screenplay-klark/klark-demo/repos/kaveri-design-system) and deemwar-one-os/customer-portal (folder .../repos/customer-portal, holds FEATURE_SPEC.md). Alternative sandbox pair: ~/klark-stage-demo/design-system and ~/klark-stage-demo/project-a (cue sheet D5).","Commands in order, in the customer-portal terminal: (1) cd ~/.klark/worktrees/chennaisangamam/screenplay-klark/klark-demo/repos/customer-portal  (2) cat FEATURE_SPEC.md  (3) klark msg send --wait-reply 60 deemwar-one-os/kaveri-design-system \"What does the Customer Management screen need?\"  (4) only if no reply: klark msg log -n 6, then klark msg queue.","Prerequisites: both agents running in klark (check klark msg ls --local); do not type into the other terminal. Not run in this review.","Expected (from the stored capture, not a promise): a reply with exact tokens and rules, and a contrast conflict flagged for a person to decide.","Fallback: resend with --wait-reply; wrong address, run klark msg ls --local. Still failing after about 90 s: press Next, the capture slide (deck/images/klark-sessions.png has an overlay banner; a fresh capture is better) or deck/videos/klark-demo-fallback.mp4 (58.6 s, older flow)."]
+      },
+      {
+        say: ["<span class=\"spk\">SAY</span>No human in the middle. Point at the reply. In our rehearsal the design-system agent also flagged a contrast problem that a person has to decide."],
+        do: ["Image is the rehearsal capture (it carries an overlay banner). A fresh capture without the banner is better if time allows.","In that capture the first send got no reply and was resent with --wait-reply: say so if it happens live."]
+      },
+      {
+        say: ["<span class=\"spk\">SAY</span>Optional, only if time: a third project, an analytics dashboard, asks the same agent."],
+        do: ["Skip without comment if the clock says 23:50 or later and Klark is behind."]
+      },
+      {
+        say: ["<span class=\"spk\">SAY</span>Some people do not want terminals. The same agents are visible in a browser. First locally."],
+        do: ["klark expose url prints the hub link for the current pane. Local hub: http://127.0.0.1:7470 (open-ui.sh in ~/klark-stage-demo does the same open).","Prerequisite: klarkhub running on this Mac and this machine connected (klark hub status)."]
+      },
+      {
+        say: [],
+        do: ["STAGE CUE, NOT SPOKEN. Open Terminal, then the browser. Full cue and fallback: rehearsal/cue-sheet-v1.md, slide 26.","Commands in order: (1) klark hub status  (2) klark expose url  (3) open http://127.0.0.1:7470 (or sh ~/klark-stage-demo/open-ui.sh, which checks /healthz first and then opens it). Show the agent list and one agent chat in the browser.","Seen today (read-only): klark hub status reported hub local http://127.0.0.1:7470 (reachable), machine LocalMacbookpro, linked yes; /healthz answered ok. klark expose url and the browser were not run in this review.","Fallback: hub down means start it (cue sheet, slide 27 section) or show the klark repo doc screenshots in ~/muthu/gitworkspace/klark/docs/screens/ and say they are not the live hub."]
+      },
+      {
+        say: ["<span class=\"spk\">SAY</span>The hub is one container. Port 7470, plain HTTP, state in /data, one replica. Set the admin password. It can also sign in through LDAP."],
+        do: ["Source: klark docs/deploy.md and hub-go/README.md. Show, do not run.","Default admin password is adminadmin until HUB_ADMIN_PASSWORD is set: never expose it unauthenticated or on the public internet. No TLS in the container: keep it on the private network.","Image ghcr.io/muthuishere/klarkhub:latest is named in the README; not verified here."]
+      },
+      {
+        say: ["<span class=\"spk\">SAY</span>Now the phone, over a private network: our own hub, our own VPN. Answer an agent while you are away."],
+        do: ["Show the owner's own authorised setup only. Hub address on the VPN is a placeholder until confirmed.","Known gap in the hub README: no quick-reply buttons for a blocked pane. Claim only what you show on screen."]
+      },
+      {
+        say: ["<span class=\"spk\">SAY</span>What if I do not want to type at all?"],
+        do: ["Pause. Hold the surprise: nothing about voice or phone earlier in the deck."]
+      },
+      {
+        say: ["<span class=\"spk\">SAY</span>A real project: post-quantum cryptography. Traffic recorded today could be decrypted later. Post-quantum algorithms run alongside the classical ones."],
+        do: ["Say post-quantum, not 'post quantization'.","Do NOT say quantum computers have already broken SSL. Do NOT say a government ordered this unless the source is on screen."]
+      },
+      {
+        say: ["<span class=\"spk\">SAY</span>The tender slide stays a placeholder until the source is verified."],
+        do: ["PLACEHOLDER: issuer, document title, date, URL. Nothing in the postquant repo or docs names a tender. Skip this slide if not verified."]
+      },
+      {
+        say: ["<span class=\"spk\">SAY</span>UniComm is a prototype. Default hybrid offers the post-quantum exchange first and still falls back to classical. pq-required refuses classical peers. cnsa2 is an alignment target, not a certification. Not audited, not certified."],
+        do: ["Source: postquant/README.md (repo origin muthuishere/unicomm). Say prototype every time."]
+      },
+      {
+        say: ["<span class=\"spk\">SAY</span>I do not want to type, so I expose this agent through the Deemwar MCP Terminal. It was set up before the talk and sits behind sign-in."],
+        do: ["Run nothing here except what is on the slide. Prerequisites and checks: rehearsal/demo-runbook-klark-magic.md.","Spelling: the product is Deemwar MCP Terminal (dmcp terminal). The voice phrase 'DMR terminal' may be misheard: rehearse it."]
+      },
+      {
+        say: ["<span class=\"spk\">SAY</span>Switch to ChatGPT on the phone and ask by voice."],
+        do: ["Prompt: Please connect to DMR terminal, post-quant, and see what work they have done and what we need to do.","Read the real answer out. If it is wrong or empty, say so and go to the fallback in rehearsal/demo-runbook-klark-magic.md."]
+      },
+      {
+        say: ["<span class=\"spk\">SAY</span>Only if authorised: one small task with a boundary: isolated worktree, no push, no merge, reviewed before it counts."],
+        do: ["Owner decides on the day whether to run it. Check afterwards with dmcp terminal tasks."]
+      },
+      {
+        say: ["<span class=\"spk\">SAY</span>Now the laptop: dim this MacBook's screen, then restore it."],
+        do: ["aos display brightness: built-in display only, restore the original value. aos has no phone-brightness command that I found: do not claim phone brightness."]
+      },
+      {
+        say: ["<span class=\"spk\">SAY</span>WhatsApp triage, on made-up messages in a test group. Nothing private is on screen."],
+        do: ["Do not open real chats on the projector. Prepare the synthetic messages beforehand."]
+      },
+      {
+        say: ["<span class=\"spk\">SAY</span>The agent drafts replies. We read and edit them."],
+        do: ["Anything under Muthu's name must pass muthu-style-check before sending (owner rule). Mark drafts [DEMO]."]
+      },
+      {
+        say: ["<span class=\"spk\">SAY</span>Nothing is sent without a clear yes. Approved drafts go only to the test group."],
+        do: ["Say yes out loud for one draft. Never send to any other chat. If a send fails, show the draft and stop."]
+      },
+      {
+        say: ["<span class=\"spk\">SHAAMA</span>Three rules to take back on Monday: Measure real bills and hidden tests — including where your tools lose. Structure what agents read — graphs for accuracy, output shrink with exact recovery.","<span class=\"spk\">MUTHU</span>And Share context across specialist agents so you stop being the copy-paste layer. Thank you everyone — we'd love your questions!"],
+        do: ["Target arriving here at 37:30 for 5 minutes of real Q&A.","Q&A cheat sheet: 23/24 = both OFF & ON missed the exact same 1 edge check; +24% tiny task = ~900 turn-1 prefix tokens; image -71% = pixel-tile estimate before provider resize caps."]
+      }
+    ];
+
+    let swSec = 0, swTimer = null;
+    function fmtTime(s) {
+      const m = String(Math.floor(s / 60)).padStart(2, '0');
+      const r = String(s % 60).padStart(2, '0');
+      return `${m}:${r}`;
+    }
+    function toggleTimer() {
+      const btn = document.getElementById('swToggle');
+      if (swTimer) {
+        clearInterval(swTimer); swTimer = null; btn.textContent = 'Start';
+      } else {
+        swTimer = setInterval(() => { swSec++; document.getElementById('swDisplay').textContent = fmtTime(swSec); }, 1000);
+        btn.textContent = 'Pause';
+      }
+    }
+    function resetTimer() {
+      if (swTimer) { clearInterval(swTimer); swTimer = null; document.getElementById('swToggle').textContent = 'Start'; }
+      swSec = 0; document.getElementById('swDisplay').textContent = '00:00';
+    }
+    function toggleScript() {
+      document.body.classList.toggle('show-script');
+    }
+
+    function render() {
+      slides.forEach((s, i) => s.classList.toggle('active', i === idx));
+      const pct = ((idx + 1) / slides.length) * 100;
+      document.getElementById('progress').style.width = pct + '%';
+      const t = slides[idx].dataset.time || '';
+      document.getElementById('slideMeta').textContent = `${idx + 1} / ${slides.length}`;
+      const sc = SCRIPTS[idx] || { say: [], do: [] };
+      document.getElementById('scriptTitle').textContent = `Script · ${idx + 1} / ${slides.length}`;
+      document.getElementById('scriptTime').textContent = t;
+      document.getElementById('scriptSay').innerHTML = sc.say.map(p => `<p>${p}</p>`).join('');
+      document.getElementById('scriptDo').innerHTML = `<ul>${sc.do.map(li => `<li>${li}</li>`).join('')}</ul>`;
+      history.replaceState(null, '', '#' + (idx + 1));
+    }
+
+    function go(d) {
+      idx = Math.max(0, Math.min(slides.length - 1, idx + d));
+      render();
+    }
+
+    document.querySelectorAll('button').forEach((b) => {
+      b.addEventListener('click', () => b.blur());
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.target && e.target.closest('input, textarea')) return;
+      if (e.key === 's' || e.key === 'S' || e.key === 't' || e.key === 'T') {
+        e.preventDefault(); toggleScript(); return;
+      }
+      if (['ArrowRight', ' ', 'PageDown', 'l'].includes(e.key)) { e.preventDefault(); go(1); }
+      if (['ArrowLeft', 'PageUp', 'h'].includes(e.key)) { e.preventDefault(); go(-1); }
+      if (e.key === 'Home') { idx = 0; render(); }
+      if (e.key === 'End') { idx = slides.length - 1; render(); }
+    });
+
+    const hash = parseInt(location.hash.slice(1), 10);
+    if (hash >= 1 && hash <= slides.length) idx = hash - 1;
+    render();
+  </script>
+</body>
+</html>

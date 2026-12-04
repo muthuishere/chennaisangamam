@@ -1,0 +1,28 @@
+{
+ "hooks": {
+  "PostToolUse": [
+   {
+    "hooks": [
+     {
+      "command": "ctx-optimize hook post-tool",
+      "timeout": 30,
+      "type": "command"
+     }
+    ],
+    "matcher": "*"
+   }
+  ],
+  "PreToolUse": [
+   {
+    "hooks": [
+     {
+      "command": "ctx-optimize hook pre-tool",
+      "timeout": 15,
+      "type": "command"
+     }
+    ],
+    "matcher": "Read|read"
+   }
+  ]
+ }
+}

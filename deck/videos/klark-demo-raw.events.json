@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "out": "/Users/muthuishere/muthu/gitworkspace/sessions/dec2026/chennaisangamam/deck/videos/klark-demo-raw.mp4",
+  "started": "2026-12-02T10:59:18.838379+05:30",
+  "mode": "monitor",
+  "monitor": {
+    "X": -1728,
+    "Y": 0,
+    "Width": 1728,
+    "Height": 1117
+  },
+  "capture": {
+    "X": -1728,
+    "Y": 0,
+    "Width": 1728,
+    "Height": 1117
+  },
+  "zoom": 2,
+  "offset": 0.575,
+  "duration": 12.133334,
+  "events": [
+    {
+      "t": 1.408,
+      "kind": "action",
+      "cmd": "draw",
+      "rect": {
+        "X": -1366,
+        "Y": 89,
+        "Width": 1004,
+        "Height": 96
+      },
+      "label": "● REC — aos is recording the screen"
+    },
+    {
+      "t": 1.655,
+      "kind": "action",
+      "cmd": "draw",
+      "rect": {
+        "X": -1441,
+        "Y": 871,
+        "Width": 1155,
+        "Height": 157
+      },
+      "label": "Klark: Two feature worktrees, direct agent messaging, and Hub status"
+    },
+    {
+      "t": 12.19,
+      "kind": "mark",
+      "cmd": "capture video mark",
+      "label": "klark_complete"
+    }
+  ]
+}

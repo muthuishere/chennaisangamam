@@ -1,0 +1,15 @@
+.DS_Store
+*.log
+*.jsonl
+*.env
+.env*
+
+# act 1: working copies of Gson, made fresh from ~/data/sangamam/gson on every run
+act1-ctx-optimize/codebase/
+
+# big media
+deck/videos/*.mp4
+deck/*.pptx
+
+# archive: old prep material, kept on this machine only
+archive/
