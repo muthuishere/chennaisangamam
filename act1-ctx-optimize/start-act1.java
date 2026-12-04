@@ -2,8 +2,6 @@
 //SOURCES lib/Agent.java
 class StartAct1 {
     public static void main(String[] args) throws Exception {
-        Agent.reset("baseline");                       // sources back to the pinned commit
-        Agent.reset("ctx");
-        Agent.sideBySide("act1", "act1.tmuxp.yaml");   // terminal 1 left, terminal 2 right
+        Agent.sideBySide("act1", "act1.tmuxp.yaml");   // two empty panes, left and right; resumes if already open
     }
 }

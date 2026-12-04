@@ -239,11 +239,13 @@ public class Agent {
     git(code, null, "clean", "-fdq", "--", "gson", "UserGuide.md");
   }
 
-  // Open a tmuxp layout (two panes, commands typed and waiting) and attach to it.
+  // Two empty panes side by side: resume the tmux session if it is already there, else start it from the tmuxp layout.
   public static void sideBySide(String session, String layout) throws Exception {
-    new ProcessBuilder("tmux", "kill-session", "-t", session).redirectErrorStream(true)
-        .redirectOutput(ProcessBuilder.Redirect.DISCARD).start().waitFor();
-    new ProcessBuilder("tmuxp", "load", "-y", Path.of(layout).toAbsolutePath().toString()).inheritIO().start().waitFor();
+    boolean exists = new ProcessBuilder("tmux", "has-session", "-t", session).redirectErrorStream(true)
+        .redirectOutput(ProcessBuilder.Redirect.DISCARD).start().waitFor() == 0;
+    ProcessBuilder pb = exists ? new ProcessBuilder("tmux", "attach", "-t", session)
+        : new ProcessBuilder("tmuxp", "load", "-y", Path.of(layout).toAbsolutePath().toString());
+    pb.inheritIO().start().waitFor();
   }
 
   static void sh(Path dir, String... cmd) throws Exception { shEnv(dir, Map.of(), cmd); }

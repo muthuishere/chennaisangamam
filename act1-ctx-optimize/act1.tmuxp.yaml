@@ -4,9 +4,5 @@ windows:
   - window_name: act1
     layout: even-horizontal
     panes:
-      - shell_command:
-          - cmd: ./start-ctx-t1.java
-            enter: false
-      - shell_command:
-          - cmd: ./start-ctx-t2.java
-            enter: false
+      - blank
+      - blank

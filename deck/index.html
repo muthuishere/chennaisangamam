@@ -738,7 +738,7 @@
       },
       {
         say: [],
-        do: ["STAGE CUE, NOT SPOKEN. Run one file: act1-ctx-optimize/start-act1.java (works from any folder). It resets both Gson copies to the pinned commit and opens tmux with Terminal 1 left, Terminal 2 right, each command typed and waiting.","Press Enter in the left pane, then the right. Each prints the task and model, then one line per tool call, then a table: input tokens, output tokens, tool calls, time taken, tests passed / failed. About 2.5 minutes each.","Terminal 2 rebuilds its code graph in setup (a few seconds, before the clock starts).","Fallback: if a run fails or stalls, Ctrl-C and read slide 5; its numbers are the 4 Dec live pair."]
+        do: ["STAGE CUE, NOT SPOKEN. Run act1-ctx-optimize/start-act1.java (any folder): two empty panes side by side, or the open session resumed. Type ./start-ctx-t1.java in the left pane and ./start-ctx-t2.java in the right (each resets its own Gson copy first).","Start left, then right. Each prints the task and model, then one line per tool call, then a table: input tokens, output tokens, tool calls, time taken, tests passed / failed. About 2.5 minutes each.","Terminal 2 rebuilds its code graph in setup (a few seconds, before the clock starts).","Fallback: if a run fails or stalls, Ctrl-C and read slide 5; its numbers are the 4 Dec live pair."]
       },
       {
         say: ["<span class=\"spk\">SAY</span>Terminal 1 first: about one million input tokens, about 19 thousand written back, 20 tool calls, all tests passing. Then look across to Terminal 2: about 800 thousand input, 16 thousand output, same 20 tool calls, all tests passing. About 20 percent fewer input tokens. One run each, not a promise."],
