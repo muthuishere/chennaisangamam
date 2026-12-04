@@ -21,16 +21,19 @@ public class Agent {
   final String model;
   String task = "";
   String folder = "baseline";
+  String effort = "medium";
 
   public Agent(String model) { this.model = model; }
   public Agent task(String task) { this.task = task; return this; }
   public Agent in(String folder) { this.folder = folder; return this; }
+  public Agent effort(String effort) { this.effort = effort; return this; }
 
   // state shared by the four steps
   Path assets, code, work, settings, store, logs;
   Process agent;
   JsonNode usage;
   int toolCalls;
+  String testsLine = "";
   double seconds;
   final ObjectMapper json = new ObjectMapper();
 
@@ -45,16 +48,21 @@ public class Agent {
 
     clearScreen();
     say("Task: " + task);
-    say("Model: " + model);
+    say("Model: " + model + " · effort " + effort);
     say("");
     if (dry()) { say("[DRY] would copy " + SOURCE + " to " + code + " and run the model."); return; }
 
     long start = System.currentTimeMillis();
-    clean(folder);
-    Files.createDirectories(code.getParent());
-    sh(DATA, "cp", "-R", SOURCE.toString(), code.toString());
-    if (folder.equals("ctx")) buildGraph();
-    else if (!Files.exists(store)) Files.createFile(store);   // a file, not a folder: no graph for baseline
+    if (Files.isDirectory(code.resolve(".git"))) {
+      resetSources();                                          // reuse the copy (and its graph): only the agent's edits go
+    } else {
+      clean(folder);
+      Files.createDirectories(code.getParent());
+      sh(DATA, "cp", "-R", SOURCE.toString(), code.toString());
+      if (folder.equals("ctx")) buildGraph();
+    }
+    if (folder.equals("ctx")) useCodeMode();
+    if (!folder.equals("ctx") && !Files.exists(store)) Files.createFile(store);   // a file, not a folder: no graph for baseline
     say(String.format("Fresh copy of Gson ready (%.1f s). Starting the agent...", (System.currentTimeMillis() - start) / 1000.0));
     say("");
   }
@@ -71,6 +79,14 @@ public class Agent {
     shEnv(code, env, "ctx-optimize", "up", "--yes");
     shEnv(code, env, "ctx-optimize", "config", "input-compress", "on", "--project");
     shEnv(code, env, "ctx-optimize", "config", "input-compress", "audit", "on", "--project");
+    shEnv(code, env, "ctx-optimize", "config", "input-compress", "image-max-edge", "640", "--project");   // 1920x1080 -> 640x360
+  }
+
+  // ctx only: install ctx-optimize's skill in the copy and point the agent at code mode
+  void useCodeMode() throws Exception {
+    Path skills = Files.createDirectories(code.resolve(".claude/skills"));
+    sh(DATA, "rm", "-rf", skills.resolve("ctx-optimize").toString());
+    sh(DATA, "cp", "-R", assets.resolve("ctx/skill").toString(), skills.resolve("ctx-optimize").toString());
   }
 
   // 2. run: start the agent and show one line per tool call until it finishes
@@ -79,10 +95,11 @@ public class Agent {
     String prompt = Files.readString(assets.resolve("prompt.md"))
         .replace("{SPEC}", assets.resolve("spec.md").toString())
         .replace("{DIAGRAM}", assets.resolve("diagram.png").toString());
+    if (folder.equals("ctx")) prompt += "\n" + Files.readString(assets.resolve("ctx/code-mode.md"));   // ctx: adopt Code Mode
 
-    ProcessBuilder pb = new ProcessBuilder("claude", "-p", prompt, "--model", model,
+    ProcessBuilder pb = new ProcessBuilder("claude", "-p", prompt, "--model", model, "--effort", effort,
         "--setting-sources", "project", "--settings", settings.toString(),
-        "--tools", "Bash,Read,Edit,Write,Grep,Glob", "--strict-mcp-config",
+        "--tools", "Bash,Read,Edit,Write,Grep,Glob,Skill", "--strict-mcp-config",
         "--dangerously-skip-permissions", "--output-format", "stream-json", "--verbose")
       .directory(code.toFile())
       .redirectInput(ProcessBuilder.Redirect.from(new File("/dev/null")))
@@ -107,25 +124,71 @@ public class Agent {
         }
       }
     }
-    agent.waitFor();
-    seconds = (System.currentTimeMillis() - start) / 1000.0;
+    seconds = (System.currentTimeMillis() - start) / 1000.0;   // stop the clock at the final result
+    agent.destroy();                                            // claude -p can linger for minutes after its result
     if (result == null || result.path("is_error").asBoolean()) die("the run failed: see " + logs.resolve("stderr.txt"));
     usage = result.path("usage");                             // the final result holds the session totals
   }
 
-  // 3. display: the four numbers
-  public void display() {
+  // 3. check: run the full test suite
+  public void check() throws Exception {
     if (dry()) return;
     say("");
-    say("Done.");
-    say("");
-    say("input tokens   " + input());
-    say("output tokens  " + usage.path("output_tokens").asLong());
-    say("tool calls     " + toolCalls);
-    say(String.format("time taken     %.1f s", seconds));
+    say("Checking: running the tests...");
+    String out = capture(code, null, "bash", assets.resolve("tools/test.sh").toString(), ".");
+    for (String l : out.split("\n")) if (l.startsWith("Tests run:")) testsLine = l;
+    if (testsLine.isEmpty()) testsLine = out.contains("COMPILE FAILED") ? "does not compile" : "test run failed";
+
   }
 
-  // 4. teardown: stop the agent if still running, save the numbers next to the logs
+
+  static String capture(Path dir, Map<String, String> env, String... cmd) throws Exception {
+    ProcessBuilder pb = new ProcessBuilder(cmd).directory(dir.toFile()).redirectErrorStream(true);
+    if (env != null) pb.environment().putAll(env);
+    Process p = pb.start();
+    String out = new String(p.getInputStream().readAllBytes());
+    p.waitFor();
+    return out;
+  }
+
+  // 4. display: the four numbers
+  public void display() {
+    if (dry()) return;
+    List<String[]> rows = new ArrayList<>();
+    rows.add(new String[]{"Input tokens", String.format("%,d", input())});
+    rows.add(new String[]{"Output tokens", String.format("%,d", usage.path("output_tokens").asLong())});
+    rows.add(new String[]{"Tool calls", String.valueOf(toolCalls)});
+    rows.add(new String[]{"Time taken", String.format("%.1f s", seconds)});
+    if (!testsLine.isEmpty()) {
+      rows.add(null);
+      rows.add(new String[]{"Tests", testsSummary()});
+    }
+    table(folder.equals("ctx") ? "Terminal 2" : "Terminal 1", rows);
+  }
+
+  // "4,497 passed · 0 failed" from the JUnit summary line
+  String testsSummary() {
+    java.util.regex.Matcher m = java.util.regex.Pattern.compile("Tests run: (\\d+), Failures: (\\d+)").matcher(testsLine);
+    if (!m.find()) return testsLine;
+    int run = Integer.parseInt(m.group(1)), failed = Integer.parseInt(m.group(2));
+    return String.format("%,d passed · %d failed", run - failed, failed);
+  }
+
+  static void table(String title, List<String[]> rows) {
+    int a = title.length(), b = 0;
+    for (String[] r : rows) if (r != null) { a = Math.max(a, r[0].length()); b = Math.max(b, r[1].length()); }
+    String top = "┌" + "─".repeat(a + 2) + "┬" + "─".repeat(b + 2) + "┐";
+    String mid = "├" + "─".repeat(a + 2) + "┼" + "─".repeat(b + 2) + "┤";
+    String bot = "└" + "─".repeat(a + 2) + "┴" + "─".repeat(b + 2) + "┘";
+    say("");
+    say(top);
+    say(String.format("│ %-" + a + "s │ %" + b + "s │", title, ""));
+    say(mid);
+    for (String[] r : rows) say(r == null ? mid : String.format("│ %-" + a + "s │ %" + b + "s │", r[0], r[1]));
+    say(bot);
+  }
+
+  // 5. teardown: stop the agent if still running, save the numbers next to the logs
   public void teardown() throws Exception {
     if (agent != null && agent.isAlive()) agent.destroy();
     if (dry() || usage == null) return;
@@ -135,6 +198,7 @@ public class Agent {
     record.put("output_tokens", usage.path("output_tokens").asLong());
     record.put("tool_calls", toolCalls);
     record.put("seconds", seconds);
+    record.put("tests", testsLine);
     record.put("usage", usage);
     json.writerWithDefaultPrettyPrinter().writeValue(logs.resolve("usage.json").toFile(), record);
   }
@@ -159,6 +223,15 @@ public class Agent {
     Path backup = Files.createDirectories(DATA.resolve("backups")).resolve(folder + "-" + stamp + ".patch");
     git(code, backup, "diff", PIN, "--", "gson", "UserGuide.md");
     sh(DATA, "rm", "-rf", code.toString());
+  }
+
+  // Save the agent's last edits as a patch, then put Gson's sources back to the pinned commit.
+  void resetSources() throws Exception {
+    String stamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss"));
+    Path backup = Files.createDirectories(DATA.resolve("backups")).resolve(folder + "-" + stamp + ".patch");
+    git(code, backup, "diff", PIN, "--", "gson", "UserGuide.md");
+    git(code, null, "checkout", "-q", PIN, "--", "gson", "UserGuide.md");
+    git(code, null, "clean", "-fdq", "--", "gson", "UserGuide.md");
   }
 
   static void sh(Path dir, String... cmd) throws Exception { shEnv(dir, Map.of(), cmd); }

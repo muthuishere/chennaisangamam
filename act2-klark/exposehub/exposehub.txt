@@ -1,0 +1,20 @@
+Expose ONLY this klark session to the local klark hub (http://127.0.0.1:7470)
+
+1. Check the hub is up
+   klark hub status
+
+2. Expose only this session's agent (saved login "local", no token needed)
+   klark hub connect local --agents act2-klark/exposehub
+
+   More agents: comma-separate them
+   klark hub connect local --agents act2-klark/exposehub,company-design,hrms,cms
+
+3. Get the link to open it in the browser
+   klark expose url --hub http://127.0.0.1:7470 --name LocalMacbookpro --agents act2-klark/exposehub
+
+4. Stop exposing
+   klark hub stop
+
+Notes
+- Leaving out --agents exposes EVERY pane of every session.
+- Log: ~/.config/klark/hub-local.log

@@ -9,7 +9,7 @@
       "type": "command"
      }
     ],
-    "matcher": "*"
+    "matcher": "Bash|Grep|Glob"
    }
   ],
   "PreToolUse": [
@@ -24,5 +24,8 @@
     "matcher": "Read|read"
    }
   ]
- }
+ },
+ "claudeMdExcludes": [
+  "**/.claude/CLAUDE.md"
+ ]
 }

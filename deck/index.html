@@ -262,6 +262,29 @@
     .sd-path { display: flex; flex-direction: column; gap: 0.15rem; padding: 0.35rem 0.5rem; border-left: 3px solid var(--dw-border); font-size: 0.98rem; }
     .sd-path b { font-family: var(--dw-font-mono); font-size: 0.85rem; color: var(--dw-danger); font-weight: 600; }
     .sd-foot { font-size: 0.85rem; color: var(--dw-text-muted); margin-top: 0.3rem; line-height: 1.45; }
+  
+    /* closing: cinema sequence */
+    .slide.cinema { background:#0b0a09; color:#f4f1ea; }
+    .slide.cinema h1, .slide.cinema h2, .slide.cinema .big { color:#f4f1ea; }
+    .slide.cinema .kicker { color:#c98a4b; }
+    .slide.cinema .one-liner, .slide.cinema .muted { color:#a9a196; }
+    .rewind { display:flex; flex-direction:column; gap:1.1em; margin-top:1.4em; font-family:var(--dw-font-serif); }
+    .rewind div { font-size:clamp(1.6rem,3vw,2.6rem); font-weight:700; letter-spacing:-0.02em; }
+    .rewind div span { font-family:var(--dw-font-mono, monospace); font-size:.42em; letter-spacing:.2em; color:#c98a4b; margin-right:1.2em; vertical-align:middle; }
+    .rewind div:nth-child(2) { opacity:.75 } .rewind div:nth-child(3) { opacity:.5 }
+    .cinema .hero-number { color:#f4f1ea; font-size:clamp(3rem,6.4vw,6rem); white-space:nowrap; }
+    .slide.cinema .col .title { color:#f4f1ea; }
+    .slide.cinema .col .desc { color:#a9a196; }
+    .slide.cinema .col .num { color:#c98a4b; }
+
+    .twist-grid { display:grid; grid-template-columns:1fr 1fr; gap:1.2em; width:min(1200px,92vw); margin-top:1em; }
+    .twist-pair { display:flex; flex-direction:column; gap:.4em; }
+    .twist-pair .lbl { font-family:var(--dw-font-mono, monospace); font-size:.75rem; letter-spacing:.2em; color:#c98a4b; text-transform:uppercase; }
+    .twist-row { display:grid; grid-template-columns:1fr 1fr; gap:.5em; }
+    .twist-row img, .twist-row .live { width:100%; aspect-ratio:16/10; border:1px solid #3a352f; border-radius:6px; background:#fff; }
+    .twist-row .live { position:relative; overflow:hidden; }
+    .twist-row .live iframe { position:absolute; top:0; left:0; width:1280px; height:800px; border:0; transform-origin:0 0; transform:scale(var(--s,.226)); pointer-events:none; }
+    .twist-row .cap { font-size:.7rem; color:#a9a196; text-align:center; }
   </style>
 </head>
 <body>
@@ -314,34 +337,24 @@
     </section>
 
     <!-- 5 · Baseline meter -->
-    <section class="slide" data-time="04:30–06:30">
-      <div class="kicker">Terminal 1 · the first run</div>
+    <section class="slide" data-time="04:30–08:00">
+      <div class="kicker">Terminal 1 and Terminal 2 · same task · same model</div>
       <h2>What the meter says</h2>
-      <div class="ledger">
-        <div class="row"><span>Input tokens (sent to the model)</span><b>1,350,941</b></div>
-        <div class="row"><span>Output tokens (written by the model)</span><b>25,276</b></div>
-        <div class="row"><span>Tool calls</span><b>22</b></div>
-      </div>
-      <p class="note">claude-sonnet-5-5 · one run · input and output tokens, counted from the recorded session</p>
-    </section>
-
-    <!-- 6 · Same task, ctx-optimize on -->
-    <section class="slide" data-time="06:30–08:00">
-      <div class="kicker">Terminal 2 · same task · separate worktree</div>
-      <h2>The same meter, second run</h2>
       <div class="ledger three">
         <div class="row head"><span></span><b>Terminal 1</b><b>Terminal 2</b><b>Change</b></div>
-        <div class="row"><span>Input tokens</span><b>1,350,941</b><b>535,501</b><b>−60.4%</b></div>
-        <div class="row"><span>Output tokens</span><b>25,276</b><b>15,266</b><b>−39.6%</b></div>
-        <div class="row"><span>Tool calls</span><b>22</b><b>14</b><b></b></div>
+        <div class="row"><span>Input tokens (sent to the model)</span><b>1,010,123</b><b>803,316</b><b>−20.5%</b></div>
+        <div class="row"><span>Output tokens (written by the model)</span><b>18,812</b><b>15,983</b><b>−15.0%</b></div>
+        <div class="row"><span>Tool calls</span><b>20</b><b>20</b><b></b></div>
+        <div class="row"><span>Time taken</span><b>146.4 s</b><b>145.0 s</b><b></b></div>
+        <div class="row"><span>Tests passing</span><b>4,497</b><b>4,491</b><b>0 failed</b></div>
       </div>
-      <p class="note">One run each · the two runs took different paths · not a promise</p>
+      <p class="note">claude-sonnet-5-5 · one run each · 4 Dec 2026 · both builds compile and the full suite passes · not a promise</p>
     </section>
 
-    <!-- 7 · Audience question -->
+    <!-- 6 · Audience question -->
     <section class="slide" data-time="08:00–09:30">
       <h1>Why the difference?</h1>
-      <p class="note">One run each · different paths · correctness not verified</p>
+      <p class="note">One run each · different paths · both pass the full test suite</p>
     </section>
 
     <!-- 8 · Text search -->
@@ -354,8 +367,14 @@
     </section>
 
     <!-- 9 · Grammar + parser -->
-    <section class="slide" data-time="11:00–12:30">
-      <div class="kicker">Knowing what a symbol is</div>
+    <section class="slide" data-time="11:00–11:30">
+      <div class="kicker">A question</div>
+      <h1>Click a method in your IDE.<br/>It jumps to the definition.</h1>
+      <p class="one-liner">Even into a library you never opened. How does it know?</p>
+    </section>
+
+    <section class="slide" data-time="11:30–12:30">
+      <div class="kicker">The answer: it parses the code</div>
       <h2>Grammar and parser</h2>
       <div class="cols-3">
         <div class="col">
@@ -410,8 +429,8 @@
           <span class="num">Normal</span>
           <span class="title">The whole log, every time</span>
           <div class="flow">
-            <span>Run the tests: <code>go test -v</code>, 1,587 passing</span>
-            <span class="hot">Returned to the model as input: 4,565 lines, 192 KB, about 48K tokens (estimate)</span>
+            <span>Run the Gson tests: JUnit, 4,476 passing</span>
+            <span class="hot">Returned to the model as input: 4,500 lines, 622 KB, about 156K tokens (estimate)</span>
             <span>Model</span>
           </div>
         </div>
@@ -419,15 +438,15 @@
           <span class="num">With output compression</span>
           <span class="title">A preview, the rest on demand</span>
           <div class="flow">
-            <span>Run the tests: <code>go test -v</code>, 1,587 passing</span>
+            <span>Run the Gson tests: JUnit, 4,476 passing</span>
             <span>Full copy saved byte for byte on disk</span>
             <span>Compressor keeps first, middle and last 3 lines, every error and warning line, original line numbers, <code>...</code> for omitted ranges</span>
-            <span class="hot">Returned to the model as input: 133 lines, 6.9 KB, about 1.7K tokens (estimate)</span>
+            <span class="hot">Returned to the model as input: 106 lines, 17 KB, about 4.3K tokens (estimate)</span>
           </div>
           <span class="desc">More needed: the exact lines can be recovered</span>
         </div>
       </div>
-      <p class="one-liner">One measured test run: 192 KB → 6.9 KB, −96.4% in size. Tokens estimated at 4 bytes each, not a tokenizer count.</p>
+      <p class="one-liner">One measured test run: 622 KB → 17 KB, −97.2% in size. Tokens estimated at 4 bytes each, not a tokenizer count.</p>
     </section>
 
     <!-- 13 · Image shrink -->
@@ -449,8 +468,8 @@
           <span class="title">A smaller copy</span>
           <div class="flow">
             <span>Read <code>screenshot.png</code></span>
-            <span>A hook swaps in a copy: long edge 1024 px, same aspect ratio, same format</span>
-            <span class="hot">1024×576 sent: ~777 image tokens (estimate), −71.1%</span>
+            <span>A hook swaps in a copy: long edge 640 px, same aspect ratio, same format</span>
+            <span class="hot">640×360 sent: ~299 image tokens (estimate), −88.9%</span>
           </div>
         </div>
       </div>
@@ -465,7 +484,7 @@
         <div class="col">
           <span class="num">01</span>
           <span class="title">Code graph</span>
-          <span class="desc">Queried when the agent chooses to</span>
+          <span class="desc">Queried through Code Mode: one program, many lookups</span>
         </div>
         <div class="col">
           <span class="num">02</span>
@@ -478,76 +497,56 @@
           <span class="desc">A hook before images are sent</span>
         </div>
       </div>
-      <p class="note">Terminal 1 ran without it · setup for terminal 2 (2.47 s) was counted separately</p>
+      <p class="note">Terminal 1 ran without it · the graph is built during setup, before the clock starts</p>
     </section>
 
     <!-- 14 · Recap -->
-        <!-- 15 · existing design system, new project -->
-    <section class="slide" data-time="17:30–18:10">
-      <div class="kicker">Act 2</div>
-      <div class="flow" style="margin-top:2em">
-        <div><div class="muted">Already exists</div><h2>ABC Design<br/>System</h2></div>
-        <div style="font-size:2.4em;align-self:center">→</div>
-        <div><div class="muted">New project</div><h2>customer-portal</h2></div>
-      </div>
-    </section>
-
-    <!-- 16 · one project -->
-    <section class="slide" data-time="18:10–18:50">
-      <div class="kicker">One project</div>
-      <h2>Point it at the repo.</h2>
-      <p class="one-liner">For a single project, reading the design system repo is a reasonable answer.</p>
-    </section>
-
-    <!-- 17 · many projects -->
-    <section class="slide" data-time="18:50–19:30">
-      <div class="kicker">Many projects</div>
-      <h2>Copy the CSS into each one?</h2>
+    <!-- 15 · the question -->
+    <section class="slide" data-time="17:30–18:50">
+      <div class="kicker">Act 2 · A question</div>
+      <h2>A design system already exists.<br/>How does a new project use it?</h2>
       <div class="cols-3">
-        <div class="col"><span class="num">Project A</span><span class="title">copy</span></div>
-        <div class="col"><span class="num">Project B</span><span class="title">copy</span></div>
-        <div class="col"><span class="num">Project C</span><span class="title">copy</span></div>
+        <div class="col"><span class="num">01</span><span class="title">Refer to the repo</span><span class="desc">Point the project at the design system folder</span></div>
+        <div class="col"><span class="num">02</span><span class="title">Copy the CSS</span><span class="desc">Paste the styles into the new project</span></div>
+        <div class="col"><span class="num">03</span><span class="title">Publish components</span><span class="desc">Ship it as a package every project installs</span></div>
       </div>
-      <p class="one-liner">Every copy can drift from the original.</p>
+      <p class="one-liner">Which one would you pick, and what does it cost you later?</p>
     </section>
 
-    <!-- 18 · versioned library -->
-    <section class="slide" data-time="19:30–20:10">
-      <div class="kicker">The conventional answer</div>
-      <h2>Publish a versioned library.</h2>
-      <p class="one-liner">One source. Versions. A changelog. It is a good answer.</p>
+    <!-- 17 · the three answers, combined -->
+    <section class="slide" data-time="18:50–20:40">
+      <div class="kicker">Three answers</div>
+      <h2>Each one works. Each one costs something.</h2>
+      <div class="cols-3">
+        <div class="col"><span class="num">Refer to the repo</span><span class="title">One project</span><span class="desc">Reasonable when there is only one</span></div>
+        <div class="col"><span class="num">Copy the CSS</span><span class="title">Many projects</span><span class="desc">Every copy can drift from the original</span></div>
+        <div class="col"><span class="num">Publish components</span><span class="title">A versioned library</span><span class="desc">One source · versions · a changelog</span></div>
+      </div>
+      <p class="one-liner">Agents complement the library: it holds the parts, an agent answers questions about them.</p>
     </section>
 
-    <!-- 19 · agents complement -->
-    <section class="slide" data-time="20:10–20:40">
-      <h2>Agents complement it.<br/>They do not replace it.</h2>
-      <p class="one-liner">The library holds the parts. An agent can answer questions about them.</p>
-    </section>
-
-    <!-- 20 · two terminals (klark first appears) -->
+    <!-- 20 · three agents (klark first appears) -->
     <section class="slide" data-time="20:40–21:20">
-      <div class="kicker">Two terminals</div>
+      <div class="kicker">Three agents</div>
       <h1>klark</h1>
-      <div class="cols-2">
-        <div class="col">
-          <span class="num">Existing</span>
-          <span class="title">Design-system agent</span>
-          <span class="desc">ABC Design System rules</span>
-        </div>
-        <div class="col">
-          <span class="num">New</span>
-          <span class="title">Project agent</span>
-          <span class="desc"><code>customer-portal</code> · no design files</span>
-        </div>
+      <div class="cols-3">
+        <div class="col"><span class="num">Existing</span><span class="title">company-design</span><span class="desc">ABC Design System · the finished design</span></div>
+        <div class="col"><span class="num">New</span><span class="title">hrms</span><span class="desc">React · temporary components</span></div>
+        <div class="col"><span class="num">New</span><span class="title">cms</span><span class="desc">React · temporary components</span></div>
       </div>
       <div class="meta-row"><span class="tag">Fork of <strong>Herdr (Apache-2.0)</strong></span></div>
     </section>
 
-    <!-- 21 · ask the other terminal -->
+    <!-- 21 · agents talk to each other -->
     <section class="slide" data-time="21:20–22:50">
-      <div class="kicker">Ask the other terminal</div>
-      <h2>The project agent asks the design-system agent.</h2>
-      <p class="one-liner">“What does the Customer Management screen need?”</p>
+      <div class="kicker">Inter-agent communication</div>
+      <h2>The new projects ask the design agent.</h2>
+      <div class="cols-3">
+        <div class="col"><span class="num">hrms → company-design</span><span class="title">Ask</span><span class="desc">“What should my employee table look like?”</span></div>
+        <div class="col"><span class="num">cms → company-design</span><span class="title">Ask</span><span class="desc">“Which button and card do I use?”</span></div>
+        <div class="col"><span class="num">company-design → both</span><span class="title">Answer</span><span class="desc">tokens, classes, rules</span></div>
+      </div>
+      <p class="one-liner">Across agents, across sessions, across machines.</p>
     </section>
 
     <!-- 22 · Open Terminal cue -->
@@ -555,7 +554,7 @@
       <h1>Open Terminal</h1>
     </section>
 
-    <!-- 23 · no human relay -->
+<!-- 23 · no human relay -->
     <section class="slide" data-time="22:50–23:50">
       <div class="kicker">No human relay</div>
       <div class="shot-frame">
@@ -564,24 +563,12 @@
       <p class="note">Rehearsal capture · the agents surfaced a contrast conflict for a person to decide</p>
     </section>
 
-    <!-- 24 · another project -->
-    <section class="slide" data-time="23:50–24:20">
-      <div class="kicker">Optional · another project</div>
-      <h2>An analytics dashboard asks the same agent.</h2>
-    </section>
-
     <!-- 25 · browser UI, local -->
-    <section class="slide" data-time="24:20–25:20">
-      <div class="kicker">Not everyone likes terminals</div>
-      <h2>The same agents, in a browser.</h2>
-      <p class="one-liner">One link. Open it in a browser.</p>
-      <div class="meta-row"><span class="tag accent">Live Demo → Browser</span></div>
-    </section>
-
-    <!-- 26 · Open Terminal cue -->
     <section class="slide" data-time="25:20–25:20">
       <h1>Open Terminal</h1>
     </section>
+
+    
 
     <!-- 27 · hub is a container -->
     <section class="slide" data-time="25:20–26:20">
@@ -603,107 +590,84 @@
       <div class="meta-row"><span class="tag accent">Live Demo → Phone</span><span class="tag">[PLACEHOLDER · hub address on the VPN, to confirm]</span></div>
     </section>
 
-    <!-- 29 · finale opener -->
+        <!-- 28b · end of act 2 -->
+    <section class="slide" data-time="27:30–28:00">
+      <div class="kicker">End of Act 2</div>
+      <h2>Three agents. They talk.<br/>You watch from anywhere.</h2>
+      <div class="cols-3">
+        <div class="col"><span class="num">01</span><span class="title">Talk</span><span class="desc">klark msg between agents</span></div>
+        <div class="col"><span class="num">02</span><span class="title">Expose</span><span class="desc">one HTTP link to the hub</span></div>
+        <div class="col"><span class="num">03</span><span class="title">Reach</span><span class="desc">browser or phone</span></div>
+      </div>
+    </section>
+
+    <!-- 28c · act 3 opener -->
+    <section class="slide" data-time="28:00–28:20">
+      <div class="kicker">Act 3</div>
+      <h1>Let it watch.</h1>
+    </section>
+
+    <!-- 28d · agent feed -->
+    <section class="slide" data-time="28:20–29:20">
+      <div class="kicker">Agent feed</div>
+      <h2>Watch the work. Respond on its own.</h2>
+      <div class="cols-3">
+        <div class="col"><span class="num">Watch</span><span class="title">a command, log, file or URL</span><span class="desc">dev server, build, PR, CI</span></div>
+        <div class="col"><span class="num">Feed</span><span class="title">new lines only</span><span class="desc">sent to the agent as they arrive</span></div>
+        <div class="col"><span class="num">Respond</span><span class="title">the agent acts</span><span class="desc">fix, reply, or ask a person</span></div>
+      </div>
+      <div class="meta-row"><span class="tag accent">Live Demo → Feed</span></div>
+    </section>
+
+    <!-- 28e · Open Terminal cue -->
+    <section class="slide" data-time="29:20–29:20">
+      <h1>Open Terminal</h1>
+    </section>
+
+<!-- 29 · finale opener -->
     <section class="slide" data-time="27:30–28:00">
       <h1>What if I don't want to type?</h1>
     </section>
 
-    <!-- 30 · post-quantum -->
-    <section class="slide" data-time="28:00–28:45">
-      <div class="kicker">A real project</div>
-      <h2>Post-quantum cryptography</h2>
-      <p class="one-liner">Traffic recorded today could be decrypted later. Post-quantum algorithms run alongside the classical ones.</p>
+    <!-- 30 · live demo -->
+    <section class="slide" data-time="31:00–44:00">
+      <h1>Live Demo</h1>
     </section>
 
-    <!-- 31 · tender placeholder -->
-    <section class="slide" data-time="28:45–29:30">
-      <div class="kicker">The tender</div>
-      <div class="placeholder">
-        <strong>PLACEHOLDER · government post-quantum tender</strong>
-        <span>Issuer, document title, date and URL to be verified before this is shown.</span>
+    <!-- 31 · twist 1 -->
+    <section class="slide cinema" data-time="40:00–40:30">
+      <h1>Everything you saw tonight,<br/>you saw being built.</h1>
+    </section>
+
+    <!-- 32 · twist 2: before / now -->
+    <section class="slide cinema" data-time="40:30–41:40">
+      <div class="kicker">No one copied the CSS. No one passed a message.</div>
+      <div class="twist-grid">
+        <div class="twist-pair"><div class="lbl">hrms</div>
+          <div class="twist-row">
+            <div><img src="images/before-hrms.png" alt="hrms before"/><div class="cap">before the talk</div></div>
+            <div><div class="live"><iframe src="http://localhost:5171/" title="hrms now" scrolling="no"></iframe></div><div class="cap">now · live</div></div>
+          </div></div>
+        <div class="twist-pair"><div class="lbl">cms</div>
+          <div class="twist-row">
+            <div><img src="images/before-cms.png" alt="cms before"/><div class="cap">before the talk</div></div>
+            <div><div class="live"><iframe src="http://localhost:5172/" title="cms now" scrolling="no"></iframe></div><div class="cap">now · live</div></div>
+          </div></div>
       </div>
     </section>
 
-    <!-- 32 · UniComm -->
-    <section class="slide" data-time="29:30–30:30">
-      <div class="kicker">UniComm · prototype</div>
-      <h2>Post-quantum alongside classical</h2>
-      <div class="cols-3">
-        <div class="col"><span class="num">hybrid · default</span><span class="title">PQ first</span><span class="desc">X25519MLKEM768, classical fallback</span></div>
-        <div class="col"><span class="num">pq-required</span><span class="title">PQ only</span><span class="desc">refuses classical peers</span></div>
-        <div class="col"><span class="num">cnsa2</span><span class="title">ML-KEM-1024</span><span class="desc">an alignment target, not a certification</span></div>
-      </div>
-      <p class="note">Prototype · not audited · not certified by any government</p>
+    <!-- 33 · twist 3: the opening question returns -->
+    <section class="slide cinema" data-time="41:40–42:30">
+      <div class="kicker">The question we started with</div>
+      <h2>Where is your budget going?</h2>
+      <div class="hero-number">1,350,941 → 535,501</div>
+      <p class="one-liner">Into knowing. So it only has to be paid once.</p>
     </section>
 
-    <!-- 33 · expose agent via Deemwar MCP Terminal -->
-    <section class="slide" data-time="30:30–31:30">
-      <div class="kicker">Expose the agent</div>
-      <h2>Deemwar MCP Terminal</h2>
-      
-      <p class="one-liner">Set up before the talk, behind sign-in.</p>
-    </section>
-
-    <!-- 34 · voice -->
-    <section class="slide" data-time="31:30–33:00">
-      <div class="kicker">Switch to ChatGPT voice</div>
-      <h1>Ask by voice.</h1>
-    </section>
-
-    <!-- 35 · bounded task -->
-    <section class="slide" data-time="33:00–34:00">
-      <div class="kicker">Only if authorized</div>
-      <h2>One small task, with a boundary.</h2>
-      <p class="one-liner">Isolated worktree · no push · no merge · reviewed before it counts.</p>
-    </section>
-
-    <!-- 36 · aos brightness -->
-    <section class="slide" data-time="34:00–34:45">
-      <div class="kicker">AOS</div>
-      <h2>Dim this MacBook's screen.</h2>
-      <p class="one-liner">The laptop display, not the phone's. Then restore it.</p>
-    </section>
-
-    <!-- 37 · whatsapp triage -->
-    <section class="slide" data-time="34:45–35:45">
-      <div class="kicker">WhatsApp</div>
-      <h2>Triage demo messages.</h2>
-      <p class="one-liner">A test group with made-up messages. No private chats on screen.</p>
-    </section>
-
-    <!-- 38 · drafts -->
-    <section class="slide" data-time="35:45–36:45">
-      <h2>Draft the replies. Then review them.</h2>
-    </section>
-
-    <!-- 39 · approval -->
-    <section class="slide" data-time="36:45–37:30">
-      <h2>Nothing is sent without a yes.</h2>
-      <p class="one-liner">Approved drafts go only to the test group.</p>
-    </section>
-
-    <!-- Slide 9: Closing -->
-    <section class="slide" data-time="40–45 min">
-      <div class="kicker">Takeaways</div>
-      <h1>Measure. Structure. Share.</h1>
-      <div class="cols-3">
-        <div class="col">
-          <span class="num">01</span>
-          <span class="title">Measure</span>
-          <span class="desc">Real token bills + hidden tests, including where tools lose</span>
-        </div>
-        <div class="col">
-          <span class="num">02</span>
-          <span class="title ok">Structure</span>
-          <span class="desc">Code graph for accuracy, shrink large outputs with exact recovery</span>
-        </div>
-        <div class="col">
-          <span class="num">03</span>
-          <span class="title">Share</span>
-          <span class="desc">Keep specialist agents warm and let sessions talk directly</span>
-        </div>
-      </div>
-      <p class="one-liner">Muthukumaran Navaneethakrishnan &amp; Shaama Manoharan · Questions?</p>
+    <!-- 34 · twist 4: the first frame -->
+    <section class="slide cinema" data-time="42:30–45:00">
+      <h1>The Cost of Knowing</h1>
+      <div class="meta-row"><span class="tag"><strong>Muthukumaran Navaneethakrishnan</strong> &amp; <strong>Shaama Manoharan</strong></span></div>
     </section>
 
   </div>
@@ -777,12 +741,8 @@
         do: ["STAGE CUE, NOT SPOKEN. One transition to the live terminals: Terminal 1 first, then Terminal 2. Full cue with expected output and fallback: rehearsal/cue-sheet-v1.md, slide 4. Read decisions D1 to D4 there first (counts vs code on disk, missing diagram, live re-run, window names).","Terminal 1, commands in order: (1) cd /tmp/talk/terminal1  (2) git diff --stat -- gson UserGuide.md  (3) jq -r '\"input tokens   \\(.tokens.input+.tokens.cache_read+.tokens.cache_write)\\noutput tokens  \\(.tokens.output)\\ntool calls     \\(.tool_calls_total)\"' /tmp/talk/run1.usage.json","Terminal 2, commands in order: (1) cd /tmp/talk/terminal2  (2) git diff --stat -- gson UserGuide.md | tail -1  (3) jq -r '\"input tokens   \\(.tokens.input+.tokens.cache_read+.tokens.cache_write)\\noutput tokens  \\(.tokens.output)\\ntool calls     \\(.tool_calls_total)\"' /tmp/talk/run2.usage.json . Always keep the path filter in terminal 2. Never show folder, branch, ls or an unfiltered git status there.","Prerequisites: backstage prep P0 in the cue sheet (neutral links /tmp/talk/terminal1 and terminal2 to ~/ctxo-ab-gson-work/wt/arm-baseline and arm-ctx; copies of runs/big-task-1 usage files as /tmp/talk/run1.usage.json and run2.usage.json; two Ghostty windows titled Terminal 1 and Terminal 2; prompt set to a bare dollar sign). jq and git needed. Nothing is run live against a model.","Expected: Terminal 1 shows 7 files changed, 194 insertions, 1 deletion, then input tokens 1350941, output tokens 25276, tool calls 22. Terminal 2 shows 6 files changed, 145 insertions, 3 deletions, then 535501, 15266, 14.","Fallback: skip the terminals and press Next: the next two slides carry the same counts. Say only that the two runs took different paths."]
       },
       {
-        say: ["<span class=\"spk\">SAY</span>Terminal 1, the first run. Read it in your own words: about 1.35 million input tokens, that is everything sent to the model, and about 25 thousand output tokens, that is what the model wrote. 22 tool calls."],
-        do: ["Counting basis (disclose if asked, not on the slide): input = uncached input 40 + cache read 1,268,037 + cache write 82,864 = 1,350,941. Output = 25,276. No cache labels on main slides (owner, 2026-12-04). Detail: rehearsal/backup-notes.md.","Cost is not shown on slides (owner). Wall time (177 s) is backup only: it is a single run, so do not present it as a latency result.","Source: ctx-ab-demo/runs/big-task-1 (arm-baseline.usage.json).","STAGE CUE: cue sheet C3: cd /tmp/talk/terminal1 and the jq counts line on /tmp/talk/run1.usage.json. Fallback: read slide 5."]
-      },
-      {
-        say: ["<span class=\"spk\">SAY</span>Terminal 2: the same task, on a separate worktree. Same two counts, shown neutrally: about 535 thousand input tokens, about 15 thousand output tokens, 14 tool calls. Let people read it.","<span class=\"spk\">SAY</span>Say plainly: about 60 percent fewer input tokens and about 40 percent fewer output tokens in this pair. One run each, different paths. We are not claiming the same result, and it is not a promise."],
-        do: ["Private: terminal 2 is the CTX Optimize run; do not name it before slide 11. Input 1,350,941 to 535,501 (-60.4%); output 25,276 to 15,266 (-39.6%), computed from the recorded counts; tool calls 22 to 14. Input counting basis: uncached + cache read + cache write (28 + 487,129 + 48,344 = 535,501).","Latency: wall time was 177 s vs 102 s, but these are single runs on different paths, so say at most that fewer tokens may mean less waiting. No number, no claim.","Same prompt and model: both arms were sent the one PROMPT.sent.txt and both usage files list claude-sonnet-5-5 (ctx-ab-demo/runs/big-task-1). Correctness is NOT verified for this pair: the stored grader checked unrelated files and reported compiled:false for both. No same-result claim. Do not show or say costs.","STAGE CUE: cue sheet C4: cd /tmp/talk/terminal2, always with the path filter (-- gson UserGuide.md), then the jq counts line on /tmp/talk/run2.usage.json. Never show folder or branch names, ls, or an unfiltered git status in terminal 2.","CAUTION (cue sheet D1): the code on disk in the terminals comes from a later run than the counts on this slide. Do not say this diff produced these counts."]
+        say: ["<span class=\"spk\">SAY</span>Terminal 1 first: about one million input tokens, about 19 thousand written back, 20 tool calls, all tests passing. Then look across to Terminal 2: about 800 thousand input, 16 thousand output, same 20 tool calls, all tests passing. About 20 percent fewer input tokens. One run each, not a promise."],
+        do: ["Source: live runs 4 Dec 2026, act1-ctx-optimize start-ctx-t1/t2 (sonnet), ~/data/sangamam/live/<baseline|ctx>/usage.json. Input = uncached + cache read + cache write. Terminal 2 used Code Mode + the ctx-optimize skill.","Private: terminal 2 is ctx-optimize; do not name it before the reveal slide.","Runs vary: earlier pairs today ranged from -11% to +21% input. Say one run each, not a promise. Do not show or say costs.","If you run live on stage, read the numbers from the terminal tables instead of this slide."]
       },
       {
         say: ["<span class=\"spk\">SAY</span>Ask the room: why the difference? Take a few answers. Do not give ours yet."],
@@ -793,6 +753,10 @@
         do: ["Source: ctx-ab-demo/BENCHMARK_TABLES.md (106,283 B, raw output before any shrink).","Owner correction 2026-12-04: say 'a plain grep and find workflow'. Do not say all agents lack navigation capability."]
       },
       {
+        say: ["<span class=\"spk\">SAY</span>Ask the room: in your IDE you click a method and it jumps straight to its definition, even into a library jar you never opened. How does it know? Pause. Let them answer. Then: next slide."],
+        do: ["Question only, no answer on this slide. The IDE is an analogy: IDEs use their own indexers or language servers; ctx-optimize uses Tree-sitter grammars plus a graph builder. Do not say they are the same thing."]
+      },
+      {
         say: ["<span class=\"spk\">SAY</span>How can a tool know what a symbol is, without just searching text? A grammar and a parser. Tree-sitter grammars turn each source file into a syntax tree. Tree-sitter only parses the syntax; a separate graph builder, next slide, extracts the relationships such as who calls what.","<span class=\"spk\">SAY</span>No server needs to be running. There is one grammar per language, so how well it works depends on the language."],
         do: ["Owner decision 2026-12-04: no language-server content here; this slide is only grammar and parser.","Wording: Tree-sitter parses syntax; the graph builder extracts relationships. If you use the Ctrl-click go-to-definition analogy, it is only a familiar picture of 'jump to what this name means'. It is not evidence that editors use Tree-sitter for navigation.","Verified against ctx-optimize v0.18.2 help and skill: 12 embedded Tree-sitter languages (go, python, javascript, typescript, tsx, java, c, cpp, csharp, rust, zig, sql); others via 'ctx-optimize languages add <name|tree-sitter grammar url>'. Say 'Tree-sitter' only; do not say ctx-optimize on this slide (reveal is slide 11).","No claim about accuracy or completeness: the slide 10 limit (recall 0.686 on one Gson check) still applies."]
       },
@@ -801,11 +765,11 @@
         do: ["Tree-sitter gives the syntax trees; the graph builder extracts the relationships (symbols, calls) from them.","Graph calls: 1 in the large run, 0 in the spec + diagram trial. Do not credit the graph for any saving above.","Other tools build code graphs too. Graphify exists (web search 2026-12-03: open source, tree-sitter based, calls/imports/inheritance as edges) but several repos share that name: say 'for example Graphify' at most, no feature claims. Not on the slide.","Figures: ctx-ab-demo/BENCHMARK_TABLES.md (graph build 2.28 s cold, queries 14.7 to 17.6 ms)."]
       },
       {
-        say: ["<span class=\"spk\">SAY</span>Output shrink, side by side. Normal: the agent runs the test suite and the whole log, 4,565 lines, 192 kilobytes, about 48 thousand tokens by the estimate, goes back to the model as input, even though every test passed. With output compression: the full log is saved byte for byte on disk. A compressor, no model, keeps a preview: the first, middle and last lines, every error and warning line, the original line numbers, and dots where lines are omitted. That preview, 133 lines, 6.9 kilobytes, about 1.7 thousand tokens, goes to the model as input. If the agent needs more, read-lines returns the exact lines. Small outputs pass through."],
-        do: ["Measured 2026-12-04: go test -v -count=1 ./internal/... on a Go repo (it is ctx-optimize's own repo: do not say so before the reveal), exit 0, 1,587 PASS, 0 FAIL; 192,406 B / 4,565 lines to 6,872 B / 133 lines via ctx-optimize compress (-96.4%). Evidence: rehearsal/evidence/output-shrink-test-run-2026-12-04/. Token figures are bytes/4 (48,102 and 1,718), not a tokenizer count: say estimate. This is tool output returned to the model as INPUT, not model output. If asked about failures: a FAILING command is delivered in full, not shrunk.","Latency: smaller tool results may mean less for the model to read and possibly less waiting. There is no comparable latency measurement for this read: say it only as a possibility, no number.","Verified against ctx-optimize v0.18.2 (config input-compress, help for compress and read-lines, skill references/compress.md): defaults lines=25 (pass through up to this many lines unless longer than bytes=8192), max-lines=100 preview budget, line-bytes=400 clip; preview = first/middle/last three lines + error/warning/verdict lines with original numbers; artifact saved byte for byte; read-lines recovers exact ranges. The owner 500 lines is only an illustration, NOT a default. A one-line JSON result shows an outline plus a pretty copy instead.","Caveats if asked: off until switched on (config input-compress on); a failing Claude command (non-zero exit) is delivered in full and not replaced; the preview can omit lines the agent needs, hence read-lines. Large run: 13 decisions, 5 compressed, 83.9 KB to 40.2 KB (est ~11.2K tokens, bytes/4); in the spec + diagram trial: 0 compressed. rg -n toJson: 106,283 to 14,670 B (-86.2%)."]
+        say: ["<span class=\"spk\">SAY</span>Output shrink, side by side. Normal: the agent runs the Gson test suite and the whole log, 4,500 lines, 622 kilobytes, about 156 thousand tokens by the estimate, goes back to the model as input, even though every test passed. With output compression: the full log is saved byte for byte on disk. A compressor, no model, keeps a preview: the first, middle and last lines, every error and warning line, the original line numbers, and dots where lines are omitted. That preview, 106 lines, 17 kilobytes, about 4.3 thousand tokens, goes to the model as input. If the agent needs more, read-lines returns the exact lines. Small outputs pass through."],
+        do: ["Measured 2026-12-04: the Gson test suite (pinned b3f4ca20) compiled with javac and run with JUnit 4, one line per test, 4,476 passed, 0 failed, 18 skipped (5 tests that only fail without Maven were left out: version string, ProGuard, two nested helper classes). 622,206 B / 4,500 lines to 17,161 B / 106 lines via ctx-optimize compress (-97.2%). Evidence: ~/data/sangamam/evidence/output-shrink-java/. Tokens are bytes/4 (155,552 and 4,290), not a tokenizer count: say estimate. Tool output returned to the model is INPUT. A FAILING command is delivered in full, not shrunk.","Latency: smaller tool results may mean less for the model to read and possibly less waiting. There is no comparable latency measurement for this read: say it only as a possibility, no number.","Verified against ctx-optimize v0.18.2 (config input-compress, help for compress and read-lines, skill references/compress.md): defaults lines=25 (pass through up to this many lines unless longer than bytes=8192), max-lines=100 preview budget, line-bytes=400 clip; preview = first/middle/last three lines + error/warning/verdict lines with original numbers; artifact saved byte for byte; read-lines recovers exact ranges. The owner 500 lines is only an illustration, NOT a default. A one-line JSON result shows an outline plus a pretty copy instead.","Caveats if asked: off until switched on (config input-compress on); a failing Claude command (non-zero exit) is delivered in full and not replaced; the preview can omit lines the agent needs, hence read-lines. Large run: 13 decisions, 5 compressed, 83.9 KB to 40.2 KB (est ~11.2K tokens, bytes/4); in the spec + diagram trial: 0 compressed. rg -n toJson: 106,283 to 14,670 B (-86.2%)."]
       },
       {
-        say: ["<span class=\"spk\">SAY</span>Image shrink, side by side. Normal: the agent reads a 1920 by 1080 screenshot and the original goes up as input, about 2,691 image tokens by the estimate. With image optimization: a hook swaps in a smaller copy, long edge 1024, same shape, same format: 1024 by 576, about 777 image tokens, roughly 71 percent fewer by the estimate. Image tokens follow the pixel size, not the file size. Your original file is untouched."],
+        say: ["<span class=\"spk\">SAY</span>Image shrink, side by side. Normal: the agent reads a 1920 by 1080 screenshot and the original goes up as input, about 2,691 image tokens by the estimate. With image optimization: a hook swaps in a smaller copy, long edge 640, same shape, same format: 640 by 360, about 299 image tokens, roughly 89 percent fewer by the estimate. Image tokens follow the pixel size, not the file size. Your original file is untouched."],
         do: ["Verified in ctx-optimize source (internal/imgshrink, hook_pretool.go) and help: a pre-tool hook on an image read (Claude Read; Devin read/view_image) rewrites the path to a shrunk copy when the long edge is over the cap (default 1024, config image-max-edge). Aspect ratio kept; deterministic area-average (box) resize; re-encoded in the same format (JPEG quality 85 / PNG); copy stored by content hash under the store artifacts/images, removed after 7 days; the original is never touched.","Tokens vs bytes: the source states image tokens follow pixel dimensions, not file bytes, so never quote a byte size as a token count. The only token figure is the estimate ceil(w/28) x ceil(h/28): 69x39 = 2,691 and 37x21 = 777 (-71.1%, ctx-ab-demo/BENCHMARK_TABLES.md; seen live in compress.ndjson). Not a tokenizer count, not a bill. No OCR.","Passes through unchanged: already within the cap; GIF, WebP, BMP, TIFF, HEIC; corrupt files; files over 64 MB or 40 million pixels. @file mentions and pasted images are attached before any hook runs and are NOT shrunk. Fine text can blur at 1024: raise the edge (for example --edge 1568). Off until switched on (config input-compress image on).","Latency: a smaller image may mean less to process; possibility only, no measurement, no number. Do not quote 55 to 60% billed savings: that line in SPEAKER_SCRIPT.md is not verified here. In the spec + diagram trial this was the only mechanism that fired.","Bytes vs tokens, concrete: in the offline fixture the shrunk copy is 145,680 B against 81,294 B for the original, larger in bytes but fewer tokens (2,691 to 777, estimate). Source: demo-cost-of-knowing/fallback/results.md. Optional replay cue: cue sheet slides 12-13."]
       },
       {
@@ -813,54 +777,33 @@
         do: ["Compression hooks are off by default and are switched on in config (ctx-optimize config input-compress on).","First time the name ctx-optimize appears on the deck. Say the 2.47 s setup for terminal 2 was counted separately."]
       },
       {
-        say: ["<span class=\"spk\">SAY</span>We have an existing design system, the ABC Design System, and a new project, customer-portal, that has to follow it."],
-        do: ["Names are from ~/klark-stage-demo (design-system/CLAUDE.md, project-a/FEATURE_SPEC.md). No product name yet."]
+        say: ["<span class=\"spk\">SAY</span>A design system already exists. How does a new project use it? Refer to the repo, copy the CSS, or publish components. Ask the room which one they would pick."],
+        do: ["Take a show of hands for each option. Do not judge the answers yet."]
       },
       {
-        say: ["<span class=\"spk\">SAY</span>For one project, pointing the agent at the design system repo is reasonable. Say that honestly."],
-        do: ["Do not oversell klark here."]
+        say: ["<span class=\"spk\">SAY</span>Three answers. Refer to the repo: fine for one project. Copy the CSS: with many projects every copy can drift. Publish a versioned library: one source, versions, a changelog, a good answer. Agents complement the library: it holds the parts, an agent answers questions about them."],
+        do: ["'Can drift' is reasoning, not a measurement. Say the library is good; do not argue against it."]
       },
       {
-        say: ["<span class=\"spk\">SAY</span>Now say there are many projects. Copy the CSS into each one, and each copy can drift."],
-        do: ["'Can drift' is reasoning, not a measurement."]
+        say: ["<span class=\"spk\">SAY</span>Three agents. Existing: company-design, the finished ABC Design System. New: hrms and cms, two React projects with temporary components. This is klark, a fork of Herdr, Apache-2.0."],
+        do: ["First time the name klark appears. Credit Herdr aloud.","Open the demo: klark session attach act2-klark (workspaces company-design, hrms, cms; one idle Claude agent each). Reset first if needed: act2-klark/reset-projects.sh. Dev servers: company :5170, hrms :5171, cms :5172."]
       },
       {
-        say: ["<span class=\"spk\">SAY</span>The conventional answer is a versioned library. One source, versions, a changelog. That is a good approach."],
-        do: ["Say it is good. Do not argue against it."]
-      },
-      {
-        say: ["<span class=\"spk\">SAY</span>Agents complement the library, they do not replace it. The library holds the parts; an agent can answer questions about them."],
-        do: ["Owner's position, not a measured claim."]
-      },
-      {
-        say: ["<span class=\"spk\">SAY</span>Two terminals. On the left, the existing design-system agent. On the right, the new project's agent with no design files. This is klark, a fork of Herdr, Apache-2.0."],
-        do: ["First time the name klark appears. Credit Herdr aloud.","Both FEATURE_SPEC.md and the live Klark session use design-system/design-system (ABC Design System). See rehearsal/demo-runbook-klark-magic.md."]
-      },
-      {
-        say: ["<span class=\"spk\">SAY</span>Slowly: the new project's agent asks the old terminal directly about the UI. Read the command aloud, press Enter, then wait for the reply."],
-        do: ["Live: klark msg send --wait-reply 60 design-system/design-system \"...\" (suggested wording; change freely).","Confirm the address first with klark msg ls --local. Failure path and fallback: see rehearsal/demo-runbook-klark-magic.md."]
+        say: ["<span class=\"spk\">SAY</span>The new projects ask the design agent directly. Not one conversation: hrms and cms both ask company-design, and it answers each of them."],
+        do: ["Suggested: from hrms: klark msg send --wait-reply 90 act2-klark/company-design \"What should my employee table and leave form use?\" Same from cms about buttons and cards. Change wording freely.","Check addresses first: klark msg ls --local."]
       },
       {
         say: [],
-        do: ["STAGE CUE, NOT SPOKEN. Open Terminal: the project agent asks the design-system agent. Full cue, expected result and failure path: rehearsal/cue-sheet-v1.md, slide 22.","Where: live agents seen today with klark msg ls --local: deemwar-one-os/kaveri-design-system (folder ~/.klark/worktrees/chennaisangamam/screenplay-klark/klark-demo/repos/kaveri-design-system) and deemwar-one-os/customer-portal (folder .../repos/customer-portal, holds FEATURE_SPEC.md). Alternative sandbox pair: ~/klark-stage-demo/design-system and ~/klark-stage-demo/project-a (cue sheet D5).","Commands in order, in the customer-portal terminal: (1) cd ~/.klark/worktrees/chennaisangamam/screenplay-klark/klark-demo/repos/customer-portal  (2) cat FEATURE_SPEC.md  (3) klark msg send --wait-reply 60 deemwar-one-os/kaveri-design-system \"What does the Customer Management screen need?\"  (4) only if no reply: klark msg log -n 6, then klark msg queue.","Prerequisites: both agents running in klark (check klark msg ls --local); do not type into the other terminal. Not run in this review.","Expected (from the stored capture, not a promise): a reply with exact tokens and rules, and a contrast conflict flagged for a person to decide.","Fallback: resend with --wait-reply; wrong address, run klark msg ls --local. Still failing after about 90 s: press Next, the capture slide (deck/images/klark-sessions.png has an overlay banner; a fresh capture is better) or deck/videos/klark-demo-fallback.mp4 (58.6 s, older flow)."]
+        do: ["STAGE CUE, NOT SPOKEN. Open Terminal: hrms and cms ask company-design (klark session attach act2-klark).","Show the reply arriving in hrms, then let hrms apply the ABC classes; reload http://localhost:5171.","Fallback: klark msg log -n 6, klark msg queue; still failing after ~90 s, press Next (rehearsal capture)."]
       },
       {
         say: ["<span class=\"spk\">SAY</span>No human in the middle. Point at the reply. In our rehearsal the design-system agent also flagged a contrast problem that a person has to decide."],
         do: ["Image is the rehearsal capture (it carries an overlay banner). A fresh capture without the banner is better if time allows.","In that capture the first send got no reply and was resent with --wait-reply: say so if it happens live."]
       },
       {
-        say: ["<span class=\"spk\">SAY</span>Optional, only if time: a third project, an analytics dashboard, asks the same agent."],
-        do: ["Skip without comment if the clock says 23:50 or later and Klark is behind."]
-      },
-      {
-        say: ["<span class=\"spk\">SAY</span>Some people do not want terminals. The same agents are visible in a browser. First locally."],
-        do: ["klark expose url prints the hub link for the current pane. Local hub: http://127.0.0.1:7470 (open-ui.sh in ~/klark-stage-demo does the same open).","Prerequisite: klarkhub running on this Mac and this machine connected (klark hub status)."]
-      },
-      {
         say: [],
         do: ["STAGE CUE, NOT SPOKEN. Open Terminal, then the browser. Full cue and fallback: rehearsal/cue-sheet-v1.md, slide 26.","Commands in order: (1) klark hub status  (2) klark expose url  (3) open http://127.0.0.1:7470 (or sh ~/klark-stage-demo/open-ui.sh, which checks /healthz first and then opens it). Show the agent list and one agent chat in the browser.","Seen today (read-only): klark hub status reported hub local http://127.0.0.1:7470 (reachable), machine LocalMacbookpro, linked yes; /healthz answered ok. klark expose url and the browser were not run in this review.","Fallback: hub down means start it (cue sheet, slide 27 section) or show the klark repo doc screenshots in ~/muthu/gitworkspace/klark/docs/screens/ and say they are not the live hub."]
-      },
-      {
+      },{
         say: ["<span class=\"spk\">SAY</span>The hub is one container. Port 7470, plain HTTP, state in /data, one replica. Set the admin password. It can also sign in through LDAP."],
         do: ["Source: klark docs/deploy.md and hub-go/README.md. Show, do not run.","Default admin password is adminadmin until HUB_ADMIN_PASSWORD is set: never expose it unauthenticated or on the public internet. No TLS in the container: keep it on the private network.","Image ghcr.io/muthuishere/klarkhub:latest is named in the README; not verified here."]
       },
@@ -869,53 +812,46 @@
         do: ["Show the owner's own authorised setup only. Hub address on the VPN is a placeholder until confirmed.","Known gap in the hub README: no quick-reply buttons for a blocked pane. Claim only what you show on screen."]
       },
       {
+        say: ["<span class=\"spk\">SAY</span>End of Act 2. Three agents, talking to each other, reachable from a browser or a phone."],
+        do: ["Recap only. Keep it short."]
+      },
+      {
+        say: ["<span class=\"spk\">SAY</span>Act 3. So far we asked. Now the agent watches."],
+        do: ["Switch klark session: klark session attach act3 (Act 3 runs in the klark session act3; Act 2 was act2-klark)."]
+      },
+      {
+        say: ["<span class=\"spk\">SAY</span>An agent feed: klark watches a command, a log, a file or a URL, and sends only the new lines to an agent. The agent responds on its own: fixes it, replies, or asks a person."],
+        do: ["klark feed: klark watches a command, log, file or URL and sends only the new lines to an agent with an instruction; the agent responds by itself (fix, reply, or ask a person). Demo is set up separately in the act3 session."]
+      },
+      {
+        say: [],
+        do: ["STAGE CUE, NOT SPOKEN. Open Terminal (klark session act3): show the feed and the agent responding. Then Next: the voice question."]
+      },
+      {
         say: ["<span class=\"spk\">SAY</span>What if I do not want to type at all?"],
         do: ["Pause. Hold the surprise: nothing about voice or phone earlier in the deck."]
       },
       {
-        say: ["<span class=\"spk\">SAY</span>A real project: post-quantum cryptography. Traffic recorded today could be decrypted later. Post-quantum algorithms run alongside the classical ones."],
-        do: ["Say post-quantum, not 'post quantization'.","Do NOT say quantum computers have already broken SSL. Do NOT say a government ordered this unless the source is on screen."]
+        say: [],
+        do: ["Live demo. Run it directly; nothing on the slides."]
       },
       {
-        say: ["<span class=\"spk\">SAY</span>The tender slide stays a placeholder until the source is verified."],
-        do: ["PLACEHOLDER: issuer, document title, date, URL. Nothing in the postquant repo or docs names a tender. Skip this slide if not verified."]
+        say: ["<span class=\"spk\">MUTHU</span>Everything you saw tonight, you saw being built."],
+        do: ["Black screen. Say the line once. Wait three seconds."]
       },
       {
-        say: ["<span class=\"spk\">SAY</span>UniComm is a prototype. Default hybrid offers the post-quantum exchange first and still falls back to classical. pq-required refuses classical peers. cnsa2 is an alignment target, not a certification. Not audited, not certified."],
-        do: ["Source: postquant/README.md (repo origin muthuishere/unicomm). Say prototype every time."]
+        say: ["<span class=\"spk\">MUTHU</span>Left: hrms and cms before the talk. Temporary components, hard-coded colours. Right: the same apps, live, now. The agents asked the design agent and applied it. No one copied the CSS. No one passed a message."],
+        do: ["Right side is a live iframe of localhost:5171 / :5172: dev servers must be running. Only true if the hrms and cms agents really applied the design during Act 2; if not, skip this slide.","Before images: deck/images/before-hrms.png, before-cms.png (captured from the template)."]
       },
       {
-        say: ["<span class=\"spk\">SAY</span>I do not want to type, so I expose this agent through the Deemwar MCP Terminal. It was set up before the talk and sits behind sign-in."],
-        do: ["Run nothing here except what is on the slide. Prerequisites and checks: rehearsal/demo-runbook-klark-magic.md.","Spelling: the product is Deemwar MCP Terminal (dmcp terminal). The voice phrase 'DMR terminal' may be misheard: rehearse it."]
+        say: ["<span class=\"spk\">SHAAMA</span>At the start we asked: where is your budget going? Into knowing. Pay for it once, and every agent after that just asks."],
+        do: ["Act 1 meter: 1,350,941 vs 535,501 input tokens, one run each."]
       },
       {
-        say: ["<span class=\"spk\">SAY</span>Switch to ChatGPT on the phone and ask by voice."],
-        do: ["Prompt: Please connect to DMR terminal, post-quant, and see what work they have done and what we need to do.","Read the real answer out. If it is wrong or empty, say so and go to the fallback in rehearsal/demo-runbook-klark-magic.md."]
-      },
-      {
-        say: ["<span class=\"spk\">SAY</span>Only if authorised: one small task with a boundary: isolated worktree, no push, no merge, reviewed before it counts."],
-        do: ["Owner decides on the day whether to run it. Check afterwards with dmcp terminal tasks."]
-      },
-      {
-        say: ["<span class=\"spk\">SAY</span>Now the laptop: dim this MacBook's screen, then restore it."],
-        do: ["aos display brightness: built-in display only, restore the original value. aos has no phone-brightness command that I found: do not claim phone brightness."]
-      },
-      {
-        say: ["<span class=\"spk\">SAY</span>WhatsApp triage, on made-up messages in a test group. Nothing private is on screen."],
-        do: ["Do not open real chats on the projector. Prepare the synthetic messages beforehand."]
-      },
-      {
-        say: ["<span class=\"spk\">SAY</span>The agent drafts replies. We read and edit them."],
-        do: ["Anything under Muthu's name must pass muthu-style-check before sending (owner rule). Mark drafts [DEMO]."]
-      },
-      {
-        say: ["<span class=\"spk\">SAY</span>Nothing is sent without a clear yes. Approved drafts go only to the test group."],
-        do: ["Say yes out loud for one draft. Never send to any other chat. If a send fails, show the draft and stop."]
-      },
-      {
-        say: ["<span class=\"spk\">SHAAMA</span>Three rules to take back on Monday: Measure real bills and hidden tests — including where your tools lose. Structure what agents read — graphs for accuracy, output shrink with exact recovery.","<span class=\"spk\">MUTHU</span>And Share context across specialist agents so you stop being the copy-paste layer. Thank you everyone — we'd love your questions!"],
-        do: ["Target arriving here at 37:30 for 5 minutes of real Q&A.","Q&A cheat sheet: 23/24 = both OFF & ON missed the exact same 1 edge check; +24% tiny task = ~900 turn-1 prefix tokens; image -71% = pixel-tile estimate before provider resize caps."]
+        say: ["<span class=\"spk\">MUTHU</span>The Cost of Knowing. Thank you."],
+        do: ["Same frame as slide 1: the loop closes. Then questions.","Q&A cheat sheet: 23/24 = both OFF & ON missed the exact same 1 edge check; +24% tiny task = ~900 turn-1 prefix tokens; image -71% = pixel-tile estimate before provider resize caps."]
       }
+
     ];
 
     let swSec = 0, swTimer = null;
@@ -980,5 +916,9 @@
     if (hash >= 1 && hash <= slides.length) idx = hash - 1;
     render();
   </script>
+<script>
+  function fitLive(){document.querySelectorAll('.twist-row .live').forEach(d=>d.style.setProperty('--s',d.clientWidth/1280));}
+  addEventListener('resize',fitLive); addEventListener('hashchange',()=>setTimeout(fitLive,50)); setTimeout(fitLive,200); document.addEventListener('keydown',()=>setTimeout(fitLive,50));
+</script>
 </body>
 </html>

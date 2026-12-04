@@ -13,3 +13,7 @@ deck/*.pptx
 
 # archive: old prep material, kept on this machine only
 archive/
+
+# demo projects, reset from ~/data/sangamam/klarkorigin
+act2-klark/projects/
+node_modules/
