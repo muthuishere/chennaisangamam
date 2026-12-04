@@ -54,13 +54,13 @@ public class Agent {
 
     long start = System.currentTimeMillis();
     if (Files.isDirectory(code.resolve(".git"))) {
-      resetSources();                                          // reuse the copy (and its graph): only the agent's edits go
+      resetSources();                                          // reuse the copy: only the agent's edits go
     } else {
       clean(folder);
       Files.createDirectories(code.getParent());
       sh(DATA, "cp", "-R", SOURCE.toString(), code.toString());
-      if (folder.equals("ctx")) buildGraph();
     }
+    if (folder.equals("ctx")) buildGraph();                    // fresh graph of the clean sources every run (a few seconds)
     if (folder.equals("ctx")) useCodeMode();
     if (!folder.equals("ctx") && !Files.exists(store)) Files.createFile(store);   // a file, not a folder: no graph for baseline
     say(String.format("Fresh copy of Gson ready (%.1f s). Starting the agent...", (System.currentTimeMillis() - start) / 1000.0));
@@ -226,12 +226,24 @@ public class Agent {
   }
 
   // Save the agent's last edits as a patch, then put Gson's sources back to the pinned commit.
-  void resetSources() throws Exception {
+  // Only tracked sources change: ignored build output and the code graph are kept for reuse.
+  void resetSources() throws Exception { reset(folder); }
+
+  public static void reset(String folder) throws Exception {
+    Path code = Path.of("codebase", folder).toAbsolutePath();
+    if (!Files.exists(code.resolve(".git"))) return;
     String stamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss"));
     Path backup = Files.createDirectories(DATA.resolve("backups")).resolve(folder + "-" + stamp + ".patch");
     git(code, backup, "diff", PIN, "--", "gson", "UserGuide.md");
     git(code, null, "checkout", "-q", PIN, "--", "gson", "UserGuide.md");
     git(code, null, "clean", "-fdq", "--", "gson", "UserGuide.md");
+  }
+
+  // Open a tmuxp layout (two panes, commands typed and waiting) and attach to it.
+  public static void sideBySide(String session, String layout) throws Exception {
+    new ProcessBuilder("tmux", "kill-session", "-t", session).redirectErrorStream(true)
+        .redirectOutput(ProcessBuilder.Redirect.DISCARD).start().waitFor();
+    new ProcessBuilder("tmuxp", "load", "-y", Path.of(layout).toAbsolutePath().toString()).inheritIO().start().waitFor();
   }
 
   static void sh(Path dir, String... cmd) throws Exception { shEnv(dir, Map.of(), cmd); }

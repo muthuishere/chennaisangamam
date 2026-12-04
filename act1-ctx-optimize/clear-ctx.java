@@ -2,8 +2,8 @@
 //SOURCES lib/Agent.java
 class ClearCtx {
     public static void main(String[] args) throws Exception {
-        Agent.clean("baseline");
-        Agent.clean("ctx");
+        Agent.reset("baseline");   // sources back to the pinned commit; the copy stays
+        Agent.reset("ctx");
         Agent.clearScreen();
     }
 }

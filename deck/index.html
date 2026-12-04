@@ -704,7 +704,7 @@
     <div id="slideMeta">1 / 8</div>
     <div class="nav-btns">
       <button type="button" onclick="cycleTheme()" id="themeBtn">Theme: paper</button>
-      <button type="button" onclick="toggleScript()">Script (S)</button>
+      <button type="button" onclick="toggleScript()" id="scriptBtn">Script: off</button>
       <button type="button" onclick="go(-1)">← Prev</button>
       <button type="button" onclick="go(1)">Next →</button>
     </div>
@@ -738,7 +738,7 @@
       },
       {
         say: [],
-        do: ["STAGE CUE, NOT SPOKEN. One transition to the live terminals: Terminal 1 first, then Terminal 2. Full cue with expected output and fallback: rehearsal/cue-sheet-v1.md, slide 4. Read decisions D1 to D4 there first (counts vs code on disk, missing diagram, live re-run, window names).","Terminal 1, commands in order: (1) cd /tmp/talk/terminal1  (2) git diff --stat -- gson UserGuide.md  (3) jq -r '\"input tokens   \\(.tokens.input+.tokens.cache_read+.tokens.cache_write)\\noutput tokens  \\(.tokens.output)\\ntool calls     \\(.tool_calls_total)\"' /tmp/talk/run1.usage.json","Terminal 2, commands in order: (1) cd /tmp/talk/terminal2  (2) git diff --stat -- gson UserGuide.md | tail -1  (3) jq -r '\"input tokens   \\(.tokens.input+.tokens.cache_read+.tokens.cache_write)\\noutput tokens  \\(.tokens.output)\\ntool calls     \\(.tool_calls_total)\"' /tmp/talk/run2.usage.json . Always keep the path filter in terminal 2. Never show folder, branch, ls or an unfiltered git status there.","Prerequisites: backstage prep P0 in the cue sheet (neutral links /tmp/talk/terminal1 and terminal2 to ~/ctxo-ab-gson-work/wt/arm-baseline and arm-ctx; copies of runs/big-task-1 usage files as /tmp/talk/run1.usage.json and run2.usage.json; two Ghostty windows titled Terminal 1 and Terminal 2; prompt set to a bare dollar sign). jq and git needed. Nothing is run live against a model.","Expected: Terminal 1 shows 7 files changed, 194 insertions, 1 deletion, then input tokens 1350941, output tokens 25276, tool calls 22. Terminal 2 shows 6 files changed, 145 insertions, 3 deletions, then 535501, 15266, 14.","Fallback: skip the terminals and press Next: the next two slides carry the same counts. Say only that the two runs took different paths."]
+        do: ["STAGE CUE, NOT SPOKEN. Run one file: act1-ctx-optimize/start-act1.java (works from any folder). It resets both Gson copies to the pinned commit and opens tmux with Terminal 1 left, Terminal 2 right, each command typed and waiting.","Press Enter in the left pane, then the right. Each prints the task and model, then one line per tool call, then a table: input tokens, output tokens, tool calls, time taken, tests passed / failed. About 2.5 minutes each.","Terminal 2 rebuilds its code graph in setup (a few seconds, before the clock starts).","Fallback: if a run fails or stalls, Ctrl-C and read slide 5; its numbers are the 4 Dec live pair."]
       },
       {
         say: ["<span class=\"spk\">SAY</span>Terminal 1 first: about one million input tokens, about 19 thousand written back, 20 tool calls, all tests passing. Then look across to Terminal 2: about 800 thousand input, 16 thousand output, same 20 tool calls, all tests passing. About 20 percent fewer input tokens. One run each, not a promise."],
@@ -874,11 +874,15 @@
       swSec = 0; document.getElementById('swDisplay').textContent = '00:00';
     }
     function toggleScript() {
-      document.body.classList.toggle('show-script');
+      const on = document.body.classList.toggle('show-script');
+      localStorage.setItem('deck-script', on ? 'on' : 'off');   // global setting, remembered across reloads
+      document.getElementById('scriptBtn').textContent = 'Script: ' + (on ? 'on' : 'off');
     }
+    if (localStorage.getItem('deck-script') === 'on') document.addEventListener('DOMContentLoaded', toggleScript);
 
     function render() {
       slides.forEach((s, i) => s.classList.toggle('active', i === idx));
+      document.getElementById('scriptBtn').style.display = idx === 0 ? '' : 'none';   // the setting lives on the first slide only
       const pct = ((idx + 1) / slides.length) * 100;
       document.getElementById('progress').style.width = pct + '%';
       const t = slides[idx].dataset.time || '';
