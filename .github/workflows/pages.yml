@@ -1,0 +1,60 @@
+name: Publish presentation to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'deck/**'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/configure-pages@v5
+      - name: Prepare the public deck
+        shell: bash
+        run: |
+          mkdir -p _site/images
+          python3 - <<'PY'
+          import re
+          import shutil
+          from pathlib import Path
+
+          source = Path("deck")
+          site = Path("_site")
+          html = (source / "index.html").read_text(encoding="utf-8")
+          # The live demo services only exist on the presenter's computer.
+          html = re.sub(
+              r'<iframe\b[^>]*\bsrc="http://(?:localhost|127\.0\.0\.1):\d+/[^"]*"[^>]*>\s*</iframe>',
+              '<div style="display:grid;place-items:center;height:100%;padding:.5em;text-align:center;color:#333">'
+              'Available during the live demo</div>',
+              html,
+          ).replace('now · live</div>', 'live demo</div>')
+          for image in set(re.findall(r'<img\b[^>]*\bsrc="(images/[^"]+)"', html)):
+              target = site / image
+              target.parent.mkdir(parents=True, exist_ok=True)
+              shutil.copyfile(source / image, target)
+          (site / "index.html").write_text(html, encoding="utf-8")
+          PY
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+      - uses: actions/deploy-pages@v4
+        id: publish
