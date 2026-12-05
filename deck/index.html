@@ -2,7 +2,7 @@
 <html lang="en" data-theme="paper">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>The Cost of Knowing — 5 Dec 2026</title>
   <style>
     /* Authentic @deemwar/ui tokens (packages/ui/src/themes/paper.ts, ink.ts, tokens.ts) */
@@ -285,6 +285,75 @@
     .twist-row .live { position:relative; overflow:hidden; }
     .twist-row .live iframe { position:absolute; top:0; left:0; width:1280px; height:800px; border:0; transform-origin:0 0; transform:scale(var(--s,.226)); pointer-events:none; }
     .twist-row .cap { font-size:.7rem; color:#a9a196; text-align:center; }
+
+    /* Keep slide scrolling separate from left/right navigation gestures. */
+    .deck { touch-action: pan-y pinch-zoom; }
+    .slide { user-select: none; -webkit-user-select: none; }
+    .slide code, .slide input, .slide textarea { user-select: text; -webkit-user-select: text; }
+
+    /* A phone viewport is a reading layout, not a scaled-down projector. */
+    @media (max-width: 860px), (max-height: 520px) {
+      :root { --deck-footer: calc(56px + env(safe-area-inset-bottom, 0px)); }
+      .deck, body.show-script .deck {
+        width: 100%;
+        height: calc(100vh - var(--deck-footer));
+        height: calc(100dvh - var(--deck-footer));
+      }
+      .slide {
+        padding: max(1rem, env(safe-area-inset-top)) max(0.85rem, env(safe-area-inset-right))
+                 1rem max(0.85rem, env(safe-area-inset-left));
+        justify-content: flex-start;
+        gap: clamp(0.75rem, 2.5vw, 1.25rem);
+        overflow-wrap: anywhere;
+      }
+      .slide > * { flex-shrink: 0; min-width: 0; max-width: 100%; }
+      .slide > :first-child { margin-block-start: auto; }
+      .slide > :last-child { margin-block-end: auto; }
+      .slide h1 { font-size: clamp(2rem, 7vw, 3.8rem); max-width: min(18ch, 100%); }
+      .slide h2 { font-size: clamp(1.5rem, 5.2vw, 2.6rem); max-width: min(26ch, 100%); }
+      .hero-sub { font-size: clamp(1.25rem, 4.2vw, 2rem); }
+      .hero-number, .hero-number.neutral, .cinema .hero-number {
+        font-size: clamp(1.75rem, 6.3vw, 3.5rem); white-space: normal;
+      }
+      .kicker { font-size: 0.75rem; }
+      .one-liner { font-size: clamp(1rem, 3.4vw, 1.2rem); }
+      .col { padding: 0.8rem; }
+      .col .big { white-space: normal; }
+      .ledger .row { gap: 0.35rem; padding: 0.55rem 0.25rem; font-size: 0.85rem; }
+      .ledger .row.head b { font-size: 0.68rem; letter-spacing: 0.02em; }
+      .ledger.two .row { grid-template-columns: minmax(0, 1.5fr) repeat(2, minmax(0, 1fr)); }
+      .ledger.three .row { grid-template-columns: minmax(0, 1.45fr) repeat(3, minmax(0, 1fr)); }
+      .spec-diagram, .twist-grid { width: 100%; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
+      .sd-col { padding: 0.6rem; min-width: 0; }
+      .sd-row { grid-template-columns: minmax(0, 1fr) 2ch minmax(0, 1fr); gap: 0.4rem; font-size: 0.85rem; }
+      .twist-pair, .twist-row > div { min-width: 0; }
+      .shot-frame img { max-height: none; }
+      .rewind { gap: 0.7rem; }
+      .rewind div { font-size: clamp(1.2rem, 5vw, 2rem); }
+      .footer {
+        height: var(--deck-footer); display: grid; grid-template-columns: max-content minmax(0, 1fr);
+        gap: 0.45rem;
+        padding: 0 max(0.45rem, env(safe-area-inset-right)) env(safe-area-inset-bottom, 0px)
+                 max(0.45rem, env(safe-area-inset-left));
+        z-index: 31;
+      }
+      .footer-credit { display: none; }
+      #slideMeta { white-space: nowrap; font-size: 0.75rem; font-variant-numeric: tabular-nums; }
+      .nav-btns { min-width: 0; display: flex; justify-content: flex-end; gap: 0.3rem; }
+      .nav-btns button {
+        min-width: 44px; min-height: 44px; margin-left: 0; padding: 0.15rem 0.35rem;
+        font-size: 0.75rem; line-height: 1.2;
+      }
+      .progress { bottom: var(--deck-footer); z-index: 29; }
+      .script-drawer {
+        top: auto; bottom: var(--deck-footer); width: 100%; height: min(62vh, 500px);
+        height: min(62dvh, 500px); border-left: 0; border-top: 1px solid var(--dw-border);
+        border-radius: 12px 12px 0 0; box-shadow: 0 -8px 28px rgb(0 0 0 / 0.18);
+      }
+      .script-head { padding: 0.5rem 0.75rem; flex-wrap: wrap; }
+      .timer-bar button { min-width: 40px; min-height: 38px; }
+      .script-body { padding: 0.75rem; min-height: 0; overflow-wrap: anywhere; }
+    }
   </style>
 </head>
 <body>
@@ -700,14 +769,14 @@
 
   <div class="progress" id="progress"></div>
   <div class="footer">
-    <div>The Cost of Knowing · Muthukumaran Navaneethakrishnan &amp; Shaama Manoharan · 5 Dec 2026</div>
-    <div id="slideMeta">1 / 8</div>
-    <div class="nav-btns">
+    <div class="footer-credit">The Cost of Knowing · Muthukumaran Navaneethakrishnan &amp; Shaama Manoharan · 5 Dec 2026</div>
+    <div id="slideMeta" aria-live="polite">1 / 32</div>
+    <nav class="nav-btns" aria-label="Slide navigation">
       <button type="button" onclick="cycleTheme()" id="themeBtn">Theme: paper</button>
       <button type="button" onclick="toggleScript()" id="scriptBtn">Script: off</button>
       <button type="button" onclick="go(-1)">← Prev</button>
       <button type="button" onclick="go(1)">Next →</button>
-    </div>
+    </nav>
   </div>
 
   <script>
@@ -875,10 +944,12 @@
     }
     function toggleScript() {
       const on = document.body.classList.toggle('show-script');
-      localStorage.setItem('deck-script', on ? 'on' : 'off');   // global setting, remembered across reloads
+      try { localStorage.setItem('deck-script', on ? 'on' : 'off'); } catch {}
       document.getElementById('scriptBtn').textContent = 'Script: ' + (on ? 'on' : 'off');
     }
-    if (localStorage.getItem('deck-script') === 'on') document.addEventListener('DOMContentLoaded', toggleScript);
+    try {
+      if (localStorage.getItem('deck-script') === 'on') document.addEventListener('DOMContentLoaded', toggleScript);
+    } catch {}
 
     function render() {
       slides.forEach((s, i) => s.classList.toggle('active', i === idx));
@@ -898,7 +969,30 @@
     function go(d) {
       idx = Math.max(0, Math.min(slides.length - 1, idx + d));
       render();
+      slides[idx].scrollTop = 0;
     }
+
+    // A horizontal swipe/drag advances one page; vertical swipes can scroll the slide.
+    const deck = document.getElementById('deck');
+    let dragStart = null;
+    deck.addEventListener('pointerdown', (e) => {
+      if (!e.isPrimary) { dragStart = null; return; }
+      if (e.button !== 0 || e.target.closest('button, a, input, select, textarea, code, [contenteditable]')) return;
+      // Leave touch gestures from the screen edge to the browser and OS.
+      if (e.pointerType === 'touch' && (e.clientX < 20 || e.clientX > innerWidth - 20)) return;
+      dragStart = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    });
+    window.addEventListener('pointerup', (e) => {
+      if (!dragStart || e.pointerId !== dragStart.id) return;
+      const dx = e.clientX - dragStart.x;
+      const dy = e.clientY - dragStart.y;
+      dragStart = null;
+      const threshold = Math.min(80, Math.max(48, innerWidth * 0.12));
+      if (Math.abs(dx) >= threshold && Math.abs(dx) > 1.4 * Math.abs(dy)) go(dx < 0 ? 1 : -1);
+    });
+    window.addEventListener('pointercancel', () => { dragStart = null; });
+    window.addEventListener('blur', () => { dragStart = null; });
+    deck.addEventListener('dragstart', (e) => { if (e.target.matches('img')) e.preventDefault(); });
 
     document.querySelectorAll('button').forEach((b) => {
       b.addEventListener('click', () => b.blur());
@@ -916,13 +1010,24 @@
       if (e.key === 'End') { idx = slides.length - 1; render(); }
     });
 
-    const hash = parseInt(location.hash.slice(1), 10);
-    if (hash >= 1 && hash <= slides.length) idx = hash - 1;
-    render();
+    function openSlideFromHash() {
+      const slideNumber = Number(location.hash.slice(1));
+      if (Number.isInteger(slideNumber) && slideNumber >= 1 && slideNumber <= slides.length) idx = slideNumber - 1;
+      render();
+      slides[idx].scrollTop = 0;
+    }
+
+    window.addEventListener('hashchange', openSlideFromHash);
+    openSlideFromHash();
   </script>
 <script>
-  function fitLive(){document.querySelectorAll('.twist-row .live').forEach(d=>d.style.setProperty('--s',d.clientWidth/1280));}
-  addEventListener('resize',fitLive); addEventListener('hashchange',()=>setTimeout(fitLive,50)); setTimeout(fitLive,200); document.addEventListener('keydown',()=>setTimeout(fitLive,50));
+  const previewSizes = new ResizeObserver((entries) => {
+    for (const entry of entries) {
+      const width = entry.contentRect.width;
+      if (width > 0) entry.target.style.setProperty('--s', width / 1280);
+    }
+  });
+  document.querySelectorAll('.twist-row .live').forEach(preview => previewSizes.observe(preview));
 </script>
 </body>
 </html>
