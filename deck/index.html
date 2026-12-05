@@ -354,28 +354,71 @@
       .timer-bar button { min-width: 40px; min-height: 38px; }
       .script-body { padding: 0.75rem; min-height: 0; overflow-wrap: anywhere; }
     }
+
+    /* Act 2: two ways the same design knowledge reaches three projects. */
+    .context-diagram { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; width:min(1080px,100%); text-align:left; }
+    .context-path { display:grid; align-content:start; gap:.55rem; padding:1rem; min-width:0; border:1px solid var(--dw-border); border-radius:var(--dw-radius-card); background:var(--dw-surface-raised); }
+    .context-path.shared { border-color:var(--dw-success); }
+    .context-path h3 { margin:0; color:var(--dw-text); font:700 clamp(1.15rem,2vw,1.55rem)/1.15 var(--dw-font-serif); }
+    .context-path ol { display:grid; gap:.35rem; list-style:none; margin:.15rem 0; padding:0; }
+    .context-path li { display:grid; grid-template-columns:minmax(4.75rem,1fr) auto minmax(0,1.6fr); gap:.3rem; align-items:center; padding:.35rem .45rem; background:var(--dw-surface); border:1px solid var(--dw-border); border-radius:var(--dw-radius-control); font-size:.87rem; }
+    .context-arrow { color:var(--dw-accent); font-family:var(--dw-font-mono); }
+    .context-path.shared .context-arrow { color:var(--dw-success); }
+    .context-path p { margin:0; color:var(--dw-text-muted); font-size:.83rem; line-height:1.35; }
+    .context-owner { padding:.4rem .45rem; border-left:3px solid var(--dw-success); }
+    .context-slide .one-liner { color:var(--dw-text); font-weight:600; }
+    .context-example { margin:0; color:var(--dw-text); font-size:clamp(.8rem,1.25vw,1.04rem); line-height:1.35; }
+    .context-example small { display:block; color:var(--dw-text-muted); font-size:.85em; }
+    .context-example a { color:var(--dw-accent); }
+    @media (max-width: 860px) {
+      .context-diagram { grid-template-columns:minmax(0,1fr); gap:.55rem; }
+      .context-path { padding:.65rem; gap:.35rem; }
+    }
+
+    /* Editorial act cards and the projector-safe Act 3 workflow. */
+    .act-card .kicker { letter-spacing:.17em; }
+    .act-card h1 { max-width:24ch; }
+    .act-card.principle { background:var(--dw-surface); }
+    .act-card.principle h1 { color:var(--dw-accent); }
+    .act-flow { display:grid; gap:.28rem; padding:0; margin:.15rem 0; list-style:none; }
+    .act-flow li { display:flex; align-items:center; gap:.5rem; padding:.32rem .5rem; }
+    .act-flow .number { font:.72rem var(--dw-font-mono); color:var(--dw-accent); }
+    .act-flow .act-role { margin-inline-start:auto; text-align:right; color:var(--dw-text-muted); font-size:.78rem; }
+    .act-cards .col { padding:1.15rem .85rem; }
+    .act-cards .title { line-height:1.22; }
+    .demo-fallback[hidden] { display:none; }
+    .demo-fallback { display:grid; height:100%; place-items:center; padding:.5rem; text-align:center; color:#333; }
+    @media (max-width:860px) {
+      .act-card h1 { max-width:22ch; }
+      .act-cards .col { padding:.65rem; }
+    }
   </style>
 </head>
 <body>
   <div class="deck" id="deck">
 
     <!-- 1 · Title: first visible state is the title and presenter names only -->
-    <section class="slide active" data-time="00:00–02:30">
+    <section class="slide active" data-slide-id="title" data-time="00:00–02:10">
       <h1>The Cost of Knowing</h1>
       <div class="meta-row">
         <span class="tag"><strong>Muthukumaran Navaneethakrishnan</strong> &amp; <strong>Shaama Manoharan</strong></span>
       </div>
     </section>
 
+    <section class="slide act-card" data-slide-id="act1-opening" data-time="02:10–02:30">
+      <div class="kicker">Act 1 · The Cost of Knowing</div>
+      <h1>How much do you pay to know something you don’t need to know?</h1>
+    </section>
+
     <!-- 2 · A real Java project -->
-    <section class="slide" data-time="02:30–03:15">
+    <section class="slide" data-slide-id="act1-gson" data-time="02:30–03:15">
       <div class="kicker">A real Java project</div>
       <h1>Gson</h1>
       <p class="one-liner">Google's JSON library for Java · 249 Java files · pinned at <code>b3f4ca20</code></p>
     </section>
 
     <!-- 3 · The task: feature spec + diagram -->
-    <section class="slide" data-time="03:15–04:30">
+    <section class="slide" data-slide-id="act1-task" data-time="03:15–04:30">
       <div class="kicker">The task</div>
       <h2>Add a configurable maximum nesting depth</h2>
       <p class="one-liner"><code>GsonBuilder.setMaxNestingDepth(int)</code> guards against excessively nested JSON. Too-deep input is rejected, never silently truncated.</p>
@@ -401,12 +444,12 @@
     </section>
 
     <!-- 4 · Open Terminal cue -->
-    <section class="slide" data-time="04:30–04:30">
+    <section class="slide" data-slide-id="act1-terminal" data-time="04:30–04:30">
       <h1>Open Terminal</h1>
     </section>
 
     <!-- 5 · Baseline meter -->
-    <section class="slide" data-time="04:30–08:00">
+    <section class="slide" data-slide-id="act1-meter" data-time="04:30–08:00">
       <div class="kicker">Terminal 1 and Terminal 2 · same task · same model</div>
       <h2>What the meter says</h2>
       <div class="ledger three">
@@ -421,13 +464,13 @@
     </section>
 
     <!-- 6 · Audience question -->
-    <section class="slide" data-time="08:00–09:30">
+    <section class="slide" data-slide-id="act1-why" data-time="08:00–09:30">
       <h1>Why the difference?</h1>
       <p class="note">One run each · different paths · both pass the full test suite</p>
     </section>
 
     <!-- 8 · Text search -->
-    <section class="slide" data-time="09:30–11:00">
+    <section class="slide" data-slide-id="act1-search" data-time="09:30–11:00">
       <div class="kicker">A plain grep and find workflow</div>
       <h2>Text search</h2>
       <div class="hero-number neutral">810 lines</div>
@@ -436,13 +479,13 @@
     </section>
 
     <!-- 9 · Grammar + parser -->
-    <section class="slide" data-time="11:00–11:30">
+    <section class="slide" data-slide-id="act1-ide" data-time="11:00–11:30">
       <div class="kicker">A question</div>
       <h1>Click a method in your IDE.<br/>It jumps to the definition.</h1>
       <p class="one-liner">Even into a library you never opened. How does it know?</p>
     </section>
 
-    <section class="slide" data-time="11:30–12:30">
+    <section class="slide" data-slide-id="act1-parser" data-time="11:30–12:30">
       <div class="kicker">The answer: it parses the code</div>
       <h2>Grammar and parser</h2>
       <div class="cols-3">
@@ -466,7 +509,7 @@
     </section>
 
     <!-- 10 · Code graph -->
-    <section class="slide" data-time="12:30–14:00">
+    <section class="slide" data-slide-id="act1-graph" data-time="12:30–14:00">
       <div class="kicker">Symbols and their relationships</div>
       <h2>A code graph</h2>
       <div class="cols-3">
@@ -490,7 +533,7 @@
     </section>
 
     <!-- 11 · What ctx-optimize does -->
-    <section class="slide" data-time="14:00–15:00">
+    <section class="slide" data-slide-id="act1-output" data-time="14:00–15:00">
       <div class="kicker">02 · Output shrink</div>
       <h2>The same test run, two ways</h2>
       <div class="cols-2">
@@ -519,7 +562,7 @@
     </section>
 
     <!-- 13 · Image shrink -->
-    <section class="slide" data-time="15:00–16:00">
+    <section class="slide" data-slide-id="act1-image" data-time="15:00–16:00">
       <div class="kicker">03 · Image shrink</div>
       <h2>The same screenshot, two ways</h2>
       <div class="cols-2">
@@ -546,7 +589,7 @@
     </section>
 
     <!-- 12 · Output shrink -->
-    <section class="slide" data-time="16:00–17:30">
+    <section class="slide" data-slide-id="act1-reveal" data-time="16:00–17:05">
       <div class="kicker">Terminal 2 was running</div>
       <h1>ctx-optimize</h1>
       <div class="cols-3">
@@ -569,21 +612,25 @@
       <p class="note">Terminal 1 ran without it · the graph is built during setup, before the clock starts</p>
     </section>
 
-    <!-- 14 · Recap -->
-    <!-- 15 · the question -->
-    <section class="slide" data-time="17:30–18:50">
-      <div class="kicker">Act 2 · A question</div>
-      <h2>A design system already exists.<br/>How does a new project use it?</h2>
-      <div class="cols-3">
-        <div class="col"><span class="num">01</span><span class="title">Refer to the repo</span><span class="desc">Point the project at the design system folder</span></div>
-        <div class="col"><span class="num">02</span><span class="title">Copy the CSS</span><span class="desc">Paste the styles into the new project</span></div>
-        <div class="col"><span class="num">03</span><span class="title">Publish components</span><span class="desc">Ship it as a package every project installs</span></div>
-      </div>
-      <p class="one-liner">Which one would you pick, and what does it cost you later?</p>
+    <section class="slide act-card principle" data-slide-id="act1-close" data-time="17:05–17:20">
+      <div class="kicker">Act 1 · The principle</div>
+      <h1>Don’t consume what you don’t need.</h1>
     </section>
 
+    
+
+    <!-- 14 · Recap -->
+    <!-- 15 · the question -->
+    <section class="slide act-card" data-slide-id="act2-opening" data-time="17:20–18:05">
+      <div class="kicker">Act 2 · The Cost of Knowing Again</div>
+      <p class="one-liner">We already have a company site. Now we’re building HRMS and CMS.</p>
+      <h1>How should the teams use the design that already exists?</h1>
+    </section>
+
+
+
     <!-- 17 · the three answers, combined -->
-    <section class="slide" data-time="18:50–20:40">
+    <section class="slide" data-slide-id="act2-options" data-time="18:05–20:40">
       <div class="kicker">Three answers</div>
       <h2>Each one works. Each one costs something.</h2>
       <div class="cols-3">
@@ -595,7 +642,7 @@
     </section>
 
     <!-- 20 · three agents (klark first appears) -->
-    <section class="slide" data-time="20:40–21:20">
+    <section class="slide" data-slide-id="act2-agents" data-time="20:40–21:20">
       <div class="kicker">Three agents</div>
       <h1>klark</h1>
       <div class="cols-3">
@@ -607,7 +654,7 @@
     </section>
 
     <!-- 21 · agents talk to each other -->
-    <section class="slide" data-time="21:20–22:50">
+    <section class="slide" data-slide-id="act2-ask" data-time="21:20–22:25">
       <div class="kicker">Inter-agent communication</div>
       <h2>The new projects ask the design agent.</h2>
       <div class="cols-3">
@@ -618,13 +665,42 @@
       <p class="one-liner">Across agents, across sessions, across machines.</p>
     </section>
 
+    <!-- Act 2 · Repeated context vs. a shared specialist -->
+    <section class="slide context-slide" data-slide-id="act2-specialist-context" data-time="22:25–22:50">
+      <div class="kicker">Act 2 · The cost of knowing</div>
+      <h2>Why move context when you can ask?</h2>
+      <div class="context-diagram">
+        <div class="context-path">
+          <h3>Bring knowledge to every agent</h3>
+          <ol aria-label="Separate lookups in each project">
+            <li><strong>HRMS</strong><span class="context-arrow" aria-hidden="true">→</span><span>Search + read design files</span></li>
+            <li><strong>CMS</strong><span class="context-arrow" aria-hidden="true">→</span><span>Search + read design files</span></li>
+            <li><strong>New project</strong><span class="context-arrow" aria-hidden="true">→</span><span>Search + read design files</span></li>
+          </ol>
+          <p>Each project searches and reads files. That adds tool calls, duplicates context, and can trigger separate cache writes.</p>
+        </div>
+        <div class="context-path shared">
+          <h3>Ask the agent that already knows</h3>
+          <ol aria-label="Focused questions and replies">
+            <li><strong>HRMS</strong><span class="context-arrow" aria-hidden="true">↔</span><span>“Which table rules?”</span></li>
+            <li><strong>CMS</strong><span class="context-arrow" aria-hidden="true">↔</span><span>“Which button and card?”</span></li>
+            <li><strong>New project</strong><span class="context-arrow" aria-hidden="true">↔</span><span>Ask for the rules it needs</span></li>
+          </ol>
+          <p class="context-owner"><strong>One design session:</strong> looks up tokens, components, and accessibility rules. Returns just the answer.</p>
+          <p>Eligible input can be written to cache. Later calls can reuse a matching prefix while it’s still cached.</p>
+        </div>
+      </div>
+      <p class="context-example"><strong>Illustrative:</strong> three projects × ~10k design tokens ≈ ~30k duplicated across project contexts.<br/>With the specialist: ~10k in one design session, plus short replies.<small>Not billed tokens or measured savings. Related research: <a href="https://proceedings.mlsys.org/paper_files/paper/2024/hash/a66caa1703fe34705a4368c3014c1966-Abstract-Conference.html" target="_blank" rel="noopener">Gim et al., <em>Prompt Cache</em> (MLSys 2024)</a>.</small></p>
+      
+    </section>
+
     <!-- 22 · Open Terminal cue -->
-    <section class="slide" data-time="22:50–22:50">
+    <section class="slide" data-slide-id="act2-terminal" data-time="22:50–22:50">
       <h1>Open Terminal</h1>
     </section>
 
 <!-- 23 · no human relay -->
-    <section class="slide" data-time="22:50–23:50">
+    <section class="slide" data-slide-id="act2-no-relay" data-time="22:50–23:50">
       <div class="kicker">No human relay</div>
       <div class="shot-frame">
         <img src="images/klark-sessions.png" alt="Rehearsal capture: design-system agent on the left, project-a agent on the right, exchanging a message" />
@@ -633,14 +709,14 @@
     </section>
 
     <!-- 25 · browser UI, local -->
-    <section class="slide" data-time="25:20–25:20">
+    <section class="slide" data-slide-id="act2-browser-cue" data-time="25:20–25:20">
       <h1>Open Terminal</h1>
     </section>
 
     
 
     <!-- 27 · hub is a container -->
-    <section class="slide" data-time="25:20–26:20">
+    <section class="slide" data-slide-id="act2-hub" data-time="25:20–26:20">
       <div class="kicker">The hub</div>
       <h2>klarkhub is one container.</h2>
       <div class="cols-3">
@@ -652,7 +728,7 @@
     </section>
 
     <!-- 28 · phone over private network -->
-    <section class="slide" data-time="26:20–27:30">
+    <section class="slide" data-slide-id="act2-phone-hub" data-time="26:20–27:30">
       <div class="kicker">On your phone</div>
       <h2>Over a private network.</h2>
       <p class="one-liner">Our own hub, our own VPN. Answer an agent while you are away.</p>
@@ -660,24 +736,48 @@
     </section>
 
         <!-- 28b · end of act 2 -->
-    <section class="slide" data-time="27:30–28:00">
-      <div class="kicker">End of Act 2</div>
-      <h2>Three agents. They talk.<br/>You watch from anywhere.</h2>
-      <div class="cols-3">
-        <div class="col"><span class="num">01</span><span class="title">Talk</span><span class="desc">klark msg between agents</span></div>
-        <div class="col"><span class="num">02</span><span class="title">Expose</span><span class="desc">one HTTP link to the hub</span></div>
-        <div class="col"><span class="num">03</span><span class="title">Reach</span><span class="desc">browser or phone</span></div>
-      </div>
+    <section class="slide act-card principle" data-slide-id="act2-close" data-time="27:30–27:50">
+      <div class="kicker">Act 2 · The principle</div>
+      <h1>Don’t move the knowledge. Move the question.</h1>
+    </section>
+
+    <section class="slide act-card" data-slide-id="bridge-act2-act3" data-time="27:50–28:00">
+      <div class="kicker">From Act 2 to Act 3</div>
+      <h1>The agents know who to ask. You’re still at the keyboard.</h1>
     </section>
 
     <!-- 28c · act 3 opener -->
-    <section class="slide" data-time="28:00–28:20">
-      <div class="kicker">Act 3</div>
-      <h1>Let it watch.</h1>
+    <section class="slide act-card" data-slide-id="act3-opening" data-time="28:00–28:20">
+      <div class="kicker">Act 3 · The Human Cost of Knowing</div>
+      <h1>We have been optimizing the cost of tokens. But how much is your time worth?</h1>
+    </section>
+
+    <section class="slide act-card" data-slide-id="act3-control-layer" data-time="28:20–29:15">
+      <div class="kicker">Act 3 · One more layer</div>
+      <h2>What if you could talk to all your agents?</h2>
+      <div class="context-diagram">
+        <div class="context-path">
+          <h3>Before: operate each agent</h3>
+          <ul class="act-flow" aria-label="Manual workflow">
+            <li><span class="number">01</span><strong>Developer at PC</strong><span class="act-role">Type the question</span></li>
+            <li><span class="number">↓</span><strong>Individual terminal</strong><span class="act-role">Switch and read</span></li>
+            <li><span class="number">↓</span><strong>Next agent</strong><span class="act-role">Repeat to decide</span></li>
+          </ul>
+        </div>
+        <div class="context-path shared">
+          <h3>After: ask from your phone</h3>
+          <ul class="act-flow" aria-label="Voice and MCP workflow">
+            <li><span class="number">01</span><strong>Phone + voice assistant</strong><span class="act-role">Speak, understand, decide</span></li>
+            <li><span class="number">↕</span><strong>Deemwar Terminal MCP</strong><span class="act-role">Discover, ask, delegate</span></li>
+            <li><span class="number">↕</span><strong>Klark on the host PC</strong><span class="act-role">MuthuOSS, Postquant, other agents</span></li>
+          </ul>
+        </div>
+      </div>
+      <p class="one-liner">The work still happens on the PC. Your attention doesn’t have to stay there.</p>
     </section>
 
     <!-- 28d · agent feed -->
-    <section class="slide" data-time="28:20–29:20">
+    <section class="slide" data-slide-id="act3-feed" data-time="29:15–29:40">
       <div class="kicker">Agent feed</div>
       <h2>Watch the work. Respond on its own.</h2>
       <div class="cols-3">
@@ -689,52 +789,74 @@
     </section>
 
     <!-- 28e · Open Terminal cue -->
-    <section class="slide" data-time="29:20–29:20">
+    <section class="slide" data-slide-id="act3-feed-cue" data-time="29:40–29:40">
       <h1>Open Terminal</h1>
     </section>
 
 <!-- 29 · finale opener -->
-    <section class="slide" data-time="27:30–28:00">
+    <section class="slide" data-slide-id="act3-phone-reveal" data-time="29:40–30:00">
       <h1>What if I don't want to type?</h1>
     </section>
 
     <!-- 30 · live demo -->
-    <section class="slide" data-time="31:00–44:00">
-      <h1>Live Demo</h1>
+    <section class="slide" data-slide-id="act3-voice-demo" data-time="30:00–41:00">
+      <div class="kicker">Live demo · Put down the keyboard</div>
+      <h2>One conversation. Multiple agents.</h2>
+      <div class="cols-3 act-cards">
+        <div class="col"><span class="num">01 · Ask</span><span class="title">What’s happening in MuthuOSS?</span></div>
+        <div class="col"><span class="num">02 · Switch</span><span class="title">Where are we on Postquant?</span></div>
+        <div class="col"><span class="num">03 · Delegate</span><span class="title">Ask three agents to review.</span><span class="desc">Then: What needs my decision?</span></div>
+      </div>
+      <p class="one-liner">Speak on the phone. Watch the agents on the PC.</p>
+    </section>
+
+    <section class="slide act-card principle" data-slide-id="act3-close" data-time="41:00–41:20">
+      <div class="kicker">Act 3 · The principle</div>
+      <h1>Don’t operate agents. Lead them.</h1>
     </section>
 
     <!-- 31 · twist 1 -->
-    <section class="slide cinema" data-time="40:00–40:30">
+    <section class="slide cinema" data-slide-id="twist-built" data-time="41:20–41:40">
       <h1>Everything you saw tonight,<br/>you saw being built.</h1>
     </section>
 
     <!-- 32 · twist 2: before / now -->
-    <section class="slide cinema" data-time="40:30–41:40">
+    <section class="slide cinema" data-slide-id="twist-before-after" data-time="41:40–42:30">
       <div class="kicker">No one copied the CSS. No one passed a message.</div>
       <div class="twist-grid">
         <div class="twist-pair"><div class="lbl">hrms</div>
           <div class="twist-row">
             <div><img src="images/before-hrms.png" alt="hrms before"/><div class="cap">before the talk</div></div>
-            <div><div class="live"><iframe src="http://localhost:5171/" title="hrms now" scrolling="no"></iframe></div><div class="cap">now · live</div></div>
+            <div><div class="live"><div class="demo-fallback">Stage preview. Start the local demo servers, then open this deck with <code>?live=1</code>.</div><iframe hidden data-stage-url="http://localhost:5171/" title="hrms now" scrolling="no"></iframe></div><div class="cap">now · live</div></div>
           </div></div>
         <div class="twist-pair"><div class="lbl">cms</div>
           <div class="twist-row">
             <div><img src="images/before-cms.png" alt="cms before"/><div class="cap">before the talk</div></div>
-            <div><div class="live"><iframe src="http://localhost:5172/" title="cms now" scrolling="no"></iframe></div><div class="cap">now · live</div></div>
+            <div><div class="live"><div class="demo-fallback">Stage preview. Start the local demo servers, then open this deck with <code>?live=1</code>.</div><iframe hidden data-stage-url="http://localhost:5172/" title="cms now" scrolling="no"></iframe></div><div class="cap">now · live</div></div>
           </div></div>
       </div>
     </section>
 
     <!-- 33 · twist 3: the opening question returns -->
-    <section class="slide cinema" data-time="41:40–42:30">
+    <section class="slide cinema" data-slide-id="twist-budget" data-time="42:30–43:15">
       <div class="kicker">The question we started with</div>
       <h2>Where is your budget going?</h2>
       <div class="hero-number">1,350,941 → 535,501</div>
       <p class="one-liner">Into knowing. So it only has to be paid once.</p>
     </section>
 
+    <section class="slide act-card" data-slide-id="principles-recap" data-time="43:15–44:00">
+      <div class="kicker">Three ways to lower the cost</div>
+      <h2>The Cost of Knowing</h2>
+      <div class="cols-3 act-cards">
+        <div class="col"><span class="num">Act 1</span><span class="title">Don’t consume what you don’t need.</span></div>
+        <div class="col"><span class="num">Act 2</span><span class="title">Don’t move the knowledge. Move the question.</span></div>
+        <div class="col"><span class="num">Act 3</span><span class="title">Don’t operate agents. Lead them.</span></div>
+      </div>
+    </section>
+
     <!-- 34 · twist 4: the first frame -->
-    <section class="slide cinema" data-time="42:30–45:00">
+    <section class="slide cinema" data-slide-id="thank-you" data-time="44:00–45:00">
       <h1>The Cost of Knowing</h1>
       <div class="meta-row"><span class="tag"><strong>Muthukumaran Navaneethakrishnan</strong> &amp; <strong>Shaama Manoharan</strong></span></div>
     </section>
@@ -745,7 +867,7 @@
   <aside class="script-drawer" id="scriptDrawer" aria-label="Co-presenter practice script">
     <div class="script-head">
       <div>
-        <strong id="scriptTitle">Script · 1 / 8</strong>
+        <strong id="scriptTitle">Script · 1 / 39</strong>
         <div id="scriptTime" style="font-size:0.8rem;color:var(--dw-text-muted);">00–02 min</div>
       </div>
       <div class="timer-bar">
@@ -770,7 +892,7 @@
   <div class="progress" id="progress"></div>
   <div class="footer">
     <div class="footer-credit">The Cost of Knowing · Muthukumaran Navaneethakrishnan &amp; Shaama Manoharan · 5 Dec 2026</div>
-    <div id="slideMeta" aria-live="polite">1 / 32</div>
+    <div id="slideMeta" aria-live="polite">1 / 38</div>
     <nav class="nav-btns" aria-label="Slide navigation">
       <button type="button" onclick="cycleTheme()" id="themeBtn">Theme: paper</button>
       <button type="button" onclick="toggleScript()" id="scriptBtn">Script: off</button>
@@ -792,136 +914,367 @@
       document.getElementById('themeBtn').textContent = `Theme: ${t}`;
     }
 
-    const SCRIPTS = [
-      {
-        say: ["<span class=\"spk\">SAY</span>Title slide is up from the start. Greet the room: Chennai Sangamam, and introduce Muthukumar and Shama. Then, over it, ask your three questions in your own words: 1. How many of you have been using AI for writing code? 2. How many of you think that your AI budget, whether it comes from you or your company, is not enough? 3. How many of you know where your budget is actually going? Is it being spent on what you really need, or is some of it going to waste?","<span class=\"spk\">SAY</span>Then, in your own words: is that budget enough, and where does the cost go: input, output, or something else? 'We will see what actually happens. There is no guarantee of savings.'"],
-        do: ["Title and presenter names only: no subtitle, no date, no question marks. The questions are spoken, not on screen.","One Next goes to the next slide (Gson).","Exactly three questions. No product names. No savings figure."]
+    const SCRIPTS = {
+      "title": {
+        "say": [
+          "<span class=\"spk\">SAY</span>Title slide is up from the start. Greet the room: Chennai Sangamam, and introduce Muthukumar and Shama. Then, over it, ask your three questions in your own words: 1. How many of you have been using AI for writing code? 2. How many of you think that your AI budget, whether it comes from you or your company, is not enough? 3. How many of you know where your budget is actually going? Is it being spent on what you really need, or is some of it going to waste?",
+          "<span class=\"spk\">SAY</span>Then, in your own words: is that budget enough, and where does the cost go: input, output, or something else? 'We will see what actually happens. There is no guarantee of savings.'"
+        ],
+        "do": [
+          "Title and presenter names only: no subtitle, no date, no question marks. The questions are spoken, not on screen.",
+          "One Next goes to the next slide (Gson).",
+          "Exactly three questions. No product names. No savings figure."
+        ]
       },
-      {
-        say: ["<span class=\"spk\">SAY</span>A real Java project: Gson (say 'Jason'). Google's JSON library. 249 Java files, pinned commit b3f4ca20."],
-        do: ["Say 'Jason'. Nothing beyond what is on screen."]
+      "act1-opening": {
+        "say": [
+          "How much do you pay to know something you don’t need to know?"
+        ],
+        "do": [
+          "Pause. Let the room name a source of unnecessary input: large file reads, verbose command output, or screenshots. Then introduce the Gson task. Do not reveal the principle."
+        ]
       },
-      {
-        say: ["<span class=\"spk\">SAY</span>Here is the task we gave the agent: add a configurable maximum nesting depth, GsonBuilder.setMaxNestingDepth. It guards against excessively nested JSON: too-deep input is rejected with an exception, not silently truncated. A 591-line written spec, 44.3 KB, and a diagram."],
-        do: ["PLACEHOLDER: the nesting-depth diagram (big-spec-diagram.png) does not exist. Both arms were sent ctx-ab-demo/assets/spec-diagram.png, an unrelated UTF-16 surrogate-validation diagram: if shown, say it is the diagram attached to the prompt, never as a nesting-depth diagram (cue sheet D2).","The spec is prepared for the test (ctx-ab-demo/BIG_SPEC.md, generated by make_big_spec.py), not an upstream Gson document. Spec: input deeper than maxDepth MUST be rejected with an exception.","Completed feature: not shown. The arm worktrees under ~/ctxo-ab-gson-work/wt are reused (branches named ab-masked-*) and correctness is unverified, so do not present them as the finished feature.","Reveal-after-aha: do NOT say CTX Optimize, ctx-optimize or optimised until slide 11.","STAGE CUE: rehearsal/cue-sheet-v1.md C1 (spec/diagram, only if asked) and C2 (first command, terminal 1: cd /tmp/talk/terminal1 && git diff --stat -- gson UserGuide.md). Read decisions D1 (counts vs code on disk) and D2 (diagram) there first."]
+      "act1-gson": {
+        "say": [
+          "<span class=\"spk\">SAY</span>A real Java project: Gson (say 'Jason'). Google's JSON library. 249 Java files, pinned commit b3f4ca20."
+        ],
+        "do": [
+          "Say 'Jason'. Nothing beyond what is on screen."
+        ]
       },
-      {
-        say: [],
-        do: ["STAGE CUE, NOT SPOKEN. Run act1-ctx-optimize/start-act1.java (any folder): two empty panes side by side, or the open session resumed. Type ./start-ctx-t1.java in the left pane and ./start-ctx-t2.java in the right (each resets its own Gson copy first).","Start left, then right. Each prints the task and model, then one line per tool call, then a table: input tokens, output tokens, tool calls, time taken, tests passed / failed. About 2.5 minutes each.","Terminal 2 rebuilds its code graph in setup (a few seconds, before the clock starts).","Fallback: if a run fails or stalls, Ctrl-C and read slide 5; its numbers are the 4 Dec live pair."]
+      "act1-task": {
+        "say": [
+          "<span class=\"spk\">SAY</span>Here is the task we gave the agent: add a configurable maximum nesting depth, GsonBuilder.setMaxNestingDepth. It guards against excessively nested JSON: too-deep input is rejected with an exception, not silently truncated. A 591-line written spec, 44.3 KB, and a diagram."
+        ],
+        "do": [
+          "PLACEHOLDER: the nesting-depth diagram (big-spec-diagram.png) does not exist. Both arms were sent ctx-ab-demo/assets/spec-diagram.png, an unrelated UTF-16 surrogate-validation diagram: if shown, say it is the diagram attached to the prompt, never as a nesting-depth diagram (cue sheet D2).",
+          "The spec is prepared for the test (ctx-ab-demo/BIG_SPEC.md, generated by make_big_spec.py), not an upstream Gson document. Spec: input deeper than maxDepth MUST be rejected with an exception.",
+          "Completed feature: not shown. The arm worktrees under ~/ctxo-ab-gson-work/wt are reused (branches named ab-masked-*) and correctness is unverified, so do not present them as the finished feature.",
+          "Reveal-after-aha: do NOT say CTX Optimize, ctx-optimize or optimised until slide 11.",
+          "STAGE CUE: rehearsal/cue-sheet-v1.md C1 (spec/diagram, only if asked) and C2 (first command, terminal 1: cd /tmp/talk/terminal1 && git diff --stat -- gson UserGuide.md). Read decisions D1 (counts vs code on disk) and D2 (diagram) there first."
+        ]
       },
-      {
-        say: ["<span class=\"spk\">SAY</span>Terminal 1 first: about one million input tokens, about 19 thousand written back, 20 tool calls, all tests passing. Then look across to Terminal 2: about 800 thousand input, 16 thousand output, same 20 tool calls, all tests passing. About 20 percent fewer input tokens. One run each, not a promise."],
-        do: ["Source: live runs 4 Dec 2026, act1-ctx-optimize start-ctx-t1/t2 (sonnet), ~/data/sangamam/live/<baseline|ctx>/usage.json. Input = uncached + cache read + cache write. Terminal 2 used Code Mode + the ctx-optimize skill.","Private: terminal 2 is ctx-optimize; do not name it before the reveal slide.","Runs vary: earlier pairs today ranged from -11% to +21% input. Say one run each, not a promise. Do not show or say costs.","If you run live on stage, read the numbers from the terminal tables instead of this slide."]
+      "act1-terminal": {
+        "say": [],
+        "do": [
+          "STAGE CUE, NOT SPOKEN. Run act1-ctx-optimize/start-act1.java (any folder): two empty panes side by side, or the open session resumed. Type ./start-ctx-t1.java in the left pane and ./start-ctx-t2.java in the right (each resets its own Gson copy first).",
+          "Start left, then right. Each prints the task and model, then one line per tool call, then a table: input tokens, output tokens, tool calls, time taken, tests passed / failed. About 2.5 minutes each.",
+          "Terminal 2 rebuilds its code graph in setup (a few seconds, before the clock starts).",
+          "Fallback: if a run fails or stalls, Ctrl-C and read slide 5; its numbers are the 4 Dec live pair."
+        ]
       },
-      {
-        say: ["<span class=\"spk\">SAY</span>Ask the room: why the difference? Take a few answers. Do not give ours yet."],
-        do: ["Data-backed candidates only: fewer tool calls (22 vs 14), less text written by the model, fewer input tokens. All confounded by different solution paths: n=1 per arm.","The spec + diagram trial is a caution: only image shrink fired there, so do not credit the code graph for savings."]
+      "act1-meter": {
+        "say": [
+          "<span class=\"spk\">SAY</span>Terminal 1 first: about one million input tokens, about 19 thousand written back, 20 tool calls, all tests passing. Then look across to Terminal 2: about 800 thousand input, 16 thousand output, same 20 tool calls, all tests passing. About 20 percent fewer input tokens. One run each, not a promise."
+        ],
+        "do": [
+          "Source: live runs 4 Dec 2026, act1-ctx-optimize start-ctx-t1/t2 (sonnet), ~/data/sangamam/live/<baseline|ctx>/usage.json. Input = uncached + cache read + cache write. Terminal 2 used Code Mode + the ctx-optimize skill.",
+          "Private: terminal 2 is ctx-optimize; do not name it before the reveal slide.",
+          "Runs vary: earlier pairs today ranged from -11% to +21% input. Say one run each, not a promise. Do not show or say costs.",
+          "If you run live on stage, read the numbers from the terminal tables instead of this slide."
+        ]
       },
-      {
-        say: ["<span class=\"spk\">SAY</span>Take a plain grep and find workflow: search the text, open files, search again. Many agents have their own navigation tools too, so this is the plain workflow, not a claim that agents lack anything. On Gson, one rg -n toJson returns 810 lines, 106 KB. Text matching does not know what a line means."],
-        do: ["Source: ctx-ab-demo/BENCHMARK_TABLES.md (106,283 B, raw output before any shrink).","Owner correction 2026-12-04: say 'a plain grep and find workflow'. Do not say all agents lack navigation capability."]
+      "act1-why": {
+        "say": [
+          "<span class=\"spk\">SAY</span>Ask the room: why the difference? Take a few answers. Do not give ours yet."
+        ],
+        "do": [
+          "Data-backed candidates only: fewer tool calls (22 vs 14), less text written by the model, fewer input tokens. All confounded by different solution paths: n=1 per arm.",
+          "The spec + diagram trial is a caution: only image shrink fired there, so do not credit the code graph for savings."
+        ]
       },
-      {
-        say: ["<span class=\"spk\">SAY</span>Ask the room: in your IDE you click a method and it jumps straight to its definition, even into a library jar you never opened. How does it know? Pause. Let them answer. Then: next slide."],
-        do: ["Question only, no answer on this slide. The IDE is an analogy: IDEs use their own indexers or language servers; ctx-optimize uses Tree-sitter grammars plus a graph builder. Do not say they are the same thing."]
+      "act1-search": {
+        "say": [
+          "<span class=\"spk\">SAY</span>Take a plain grep and find workflow: search the text, open files, search again. Many agents have their own navigation tools too, so this is the plain workflow, not a claim that agents lack anything. On Gson, one rg -n toJson returns 810 lines, 106 KB. Text matching does not know what a line means."
+        ],
+        "do": [
+          "Source: ctx-ab-demo/BENCHMARK_TABLES.md (106,283 B, raw output before any shrink).",
+          "Owner correction 2026-12-04: say 'a plain grep and find workflow'. Do not say all agents lack navigation capability."
+        ]
       },
-      {
-        say: ["<span class=\"spk\">SAY</span>How can a tool know what a symbol is, without just searching text? A grammar and a parser. Tree-sitter grammars turn each source file into a syntax tree. Tree-sitter only parses the syntax; a separate graph builder, next slide, extracts the relationships such as who calls what.","<span class=\"spk\">SAY</span>No server needs to be running. There is one grammar per language, so how well it works depends on the language."],
-        do: ["Owner decision 2026-12-04: no language-server content here; this slide is only grammar and parser.","Wording: Tree-sitter parses syntax; the graph builder extracts relationships. If you use the Ctrl-click go-to-definition analogy, it is only a familiar picture of 'jump to what this name means'. It is not evidence that editors use Tree-sitter for navigation.","Verified against ctx-optimize v0.18.2 help and skill: 12 embedded Tree-sitter languages (go, python, javascript, typescript, tsx, java, c, cpp, csharp, rust, zig, sql); others via 'ctx-optimize languages add <name|tree-sitter grammar url>'. Say 'Tree-sitter' only; do not say ctx-optimize on this slide (reveal is slide 11).","No claim about accuracy or completeness: the slide 10 limit (recall 0.686 on one Gson check) still applies."]
+      "act1-ide": {
+        "say": [
+          "<span class=\"spk\">SAY</span>Ask the room: in your IDE you click a method and it jumps straight to its definition, even into a library jar you never opened. How does it know? Pause. Let them answer. Then: next slide."
+        ],
+        "do": [
+          "Question only, no answer on this slide. The IDE is an analogy: IDEs use their own indexers or language servers; ctx-optimize uses Tree-sitter grammars plus a graph builder. Do not say they are the same thing."
+        ]
       },
-      {
-        say: ["<span class=\"spk\">SAY</span>A code graph: symbols and the relationships between them. On Gson it builds in 2.28 s for 249 files with no LLM, and answers a caller or impact question in about 15 ms as file:line.","<span class=\"spk\">SAY</span>It has limits: recall 0.686 on one Gson check, precision 0.993. Targeted retrieval instead of looking everywhere, but the agent decides whether to ask."],
-        do: ["Tree-sitter gives the syntax trees; the graph builder extracts the relationships (symbols, calls) from them.","Graph calls: 1 in the large run, 0 in the spec + diagram trial. Do not credit the graph for any saving above.","Other tools build code graphs too. Graphify exists (web search 2026-12-03: open source, tree-sitter based, calls/imports/inheritance as edges) but several repos share that name: say 'for example Graphify' at most, no feature claims. Not on the slide.","Figures: ctx-ab-demo/BENCHMARK_TABLES.md (graph build 2.28 s cold, queries 14.7 to 17.6 ms)."]
+      "act1-parser": {
+        "say": [
+          "<span class=\"spk\">SAY</span>How can a tool know what a symbol is, without just searching text? A grammar and a parser. Tree-sitter grammars turn each source file into a syntax tree. Tree-sitter only parses the syntax; a separate graph builder, next slide, extracts the relationships such as who calls what.",
+          "<span class=\"spk\">SAY</span>No server needs to be running. There is one grammar per language, so how well it works depends on the language."
+        ],
+        "do": [
+          "Owner decision 2026-12-04: no language-server content here; this slide is only grammar and parser.",
+          "Wording: Tree-sitter parses syntax; the graph builder extracts relationships. If you use the Ctrl-click go-to-definition analogy, it is only a familiar picture of 'jump to what this name means'. It is not evidence that editors use Tree-sitter for navigation.",
+          "Verified against ctx-optimize v0.18.2 help and skill: 12 embedded Tree-sitter languages (go, python, javascript, typescript, tsx, java, c, cpp, csharp, rust, zig, sql); others via 'ctx-optimize languages add <name|tree-sitter grammar url>'. Say 'Tree-sitter' only; do not say ctx-optimize on this slide (reveal is slide 11).",
+          "No claim about accuracy or completeness: the slide 10 limit (recall 0.686 on one Gson check) still applies."
+        ]
       },
-      {
-        say: ["<span class=\"spk\">SAY</span>Output shrink, side by side. Normal: the agent runs the Gson test suite and the whole log, 4,500 lines, 622 kilobytes, about 156 thousand tokens by the estimate, goes back to the model as input, even though every test passed. With output compression: the full log is saved byte for byte on disk. A compressor, no model, keeps a preview: the first, middle and last lines, every error and warning line, the original line numbers, and dots where lines are omitted. That preview, 106 lines, 17 kilobytes, about 4.3 thousand tokens, goes to the model as input. If the agent needs more, read-lines returns the exact lines. Small outputs pass through."],
-        do: ["Measured 2026-12-04: the Gson test suite (pinned b3f4ca20) compiled with javac and run with JUnit 4, one line per test, 4,476 passed, 0 failed, 18 skipped (5 tests that only fail without Maven were left out: version string, ProGuard, two nested helper classes). 622,206 B / 4,500 lines to 17,161 B / 106 lines via ctx-optimize compress (-97.2%). Evidence: ~/data/sangamam/evidence/output-shrink-java/. Tokens are bytes/4 (155,552 and 4,290), not a tokenizer count: say estimate. Tool output returned to the model is INPUT. A FAILING command is delivered in full, not shrunk.","Latency: smaller tool results may mean less for the model to read and possibly less waiting. There is no comparable latency measurement for this read: say it only as a possibility, no number.","Verified against ctx-optimize v0.18.2 (config input-compress, help for compress and read-lines, skill references/compress.md): defaults lines=25 (pass through up to this many lines unless longer than bytes=8192), max-lines=100 preview budget, line-bytes=400 clip; preview = first/middle/last three lines + error/warning/verdict lines with original numbers; artifact saved byte for byte; read-lines recovers exact ranges. The owner 500 lines is only an illustration, NOT a default. A one-line JSON result shows an outline plus a pretty copy instead.","Caveats if asked: off until switched on (config input-compress on); a failing Claude command (non-zero exit) is delivered in full and not replaced; the preview can omit lines the agent needs, hence read-lines. Large run: 13 decisions, 5 compressed, 83.9 KB to 40.2 KB (est ~11.2K tokens, bytes/4); in the spec + diagram trial: 0 compressed. rg -n toJson: 106,283 to 14,670 B (-86.2%)."]
+      "act1-graph": {
+        "say": [
+          "<span class=\"spk\">SAY</span>A code graph: symbols and the relationships between them. On Gson it builds in 2.28 s for 249 files with no LLM, and answers a caller or impact question in about 15 ms as file:line.",
+          "<span class=\"spk\">SAY</span>It has limits: recall 0.686 on one Gson check, precision 0.993. Targeted retrieval instead of looking everywhere, but the agent decides whether to ask."
+        ],
+        "do": [
+          "Tree-sitter gives the syntax trees; the graph builder extracts the relationships (symbols, calls) from them.",
+          "Graph calls: 1 in the large run, 0 in the spec + diagram trial. Do not credit the graph for any saving above.",
+          "Other tools build code graphs too. Graphify exists (web search 2026-12-03: open source, tree-sitter based, calls/imports/inheritance as edges) but several repos share that name: say 'for example Graphify' at most, no feature claims. Not on the slide.",
+          "Figures: ctx-ab-demo/BENCHMARK_TABLES.md (graph build 2.28 s cold, queries 14.7 to 17.6 ms)."
+        ]
       },
-      {
-        say: ["<span class=\"spk\">SAY</span>Image shrink, side by side. Normal: the agent reads a 1920 by 1080 screenshot and the original goes up as input, about 2,691 image tokens by the estimate. With image optimization: a hook swaps in a smaller copy, long edge 640, same shape, same format: 640 by 360, about 299 image tokens, roughly 89 percent fewer by the estimate. Image tokens follow the pixel size, not the file size. Your original file is untouched."],
-        do: ["Verified in ctx-optimize source (internal/imgshrink, hook_pretool.go) and help: a pre-tool hook on an image read (Claude Read; Devin read/view_image) rewrites the path to a shrunk copy when the long edge is over the cap (default 1024, config image-max-edge). Aspect ratio kept; deterministic area-average (box) resize; re-encoded in the same format (JPEG quality 85 / PNG); copy stored by content hash under the store artifacts/images, removed after 7 days; the original is never touched.","Tokens vs bytes: the source states image tokens follow pixel dimensions, not file bytes, so never quote a byte size as a token count. The only token figure is the estimate ceil(w/28) x ceil(h/28): 69x39 = 2,691 and 37x21 = 777 (-71.1%, ctx-ab-demo/BENCHMARK_TABLES.md; seen live in compress.ndjson). Not a tokenizer count, not a bill. No OCR.","Passes through unchanged: already within the cap; GIF, WebP, BMP, TIFF, HEIC; corrupt files; files over 64 MB or 40 million pixels. @file mentions and pasted images are attached before any hook runs and are NOT shrunk. Fine text can blur at 1024: raise the edge (for example --edge 1568). Off until switched on (config input-compress image on).","Latency: a smaller image may mean less to process; possibility only, no measurement, no number. Do not quote 55 to 60% billed savings: that line in SPEAKER_SCRIPT.md is not verified here. In the spec + diagram trial this was the only mechanism that fired.","Bytes vs tokens, concrete: in the offline fixture the shrunk copy is 145,680 B against 81,294 B for the original, larger in bytes but fewer tokens (2,691 to 777, estimate). Source: demo-cost-of-knowing/fallback/results.md. Optional replay cue: cue sheet slides 12-13."]
+      "act1-output": {
+        "say": [
+          "<span class=\"spk\">SAY</span>Output shrink, side by side. Normal: the agent runs the Gson test suite and the whole log, 4,500 lines, 622 kilobytes, about 156 thousand tokens by the estimate, goes back to the model as input, even though every test passed. With output compression: the full log is saved byte for byte on disk. A compressor, no model, keeps a preview: the first, middle and last lines, every error and warning line, the original line numbers, and dots where lines are omitted. That preview, 106 lines, 17 kilobytes, about 4.3 thousand tokens, goes to the model as input. If the agent needs more, read-lines returns the exact lines. Small outputs pass through."
+        ],
+        "do": [
+          "Measured 2026-12-04: the Gson test suite (pinned b3f4ca20) compiled with javac and run with JUnit 4, one line per test, 4,476 passed, 0 failed, 18 skipped (5 tests that only fail without Maven were left out: version string, ProGuard, two nested helper classes). 622,206 B / 4,500 lines to 17,161 B / 106 lines via ctx-optimize compress (-97.2%). Evidence: ~/data/sangamam/evidence/output-shrink-java/. Tokens are bytes/4 (155,552 and 4,290), not a tokenizer count: say estimate. Tool output returned to the model is INPUT. A FAILING command is delivered in full, not shrunk.",
+          "Latency: smaller tool results may mean less for the model to read and possibly less waiting. There is no comparable latency measurement for this read: say it only as a possibility, no number.",
+          "Verified against ctx-optimize v0.18.2 (config input-compress, help for compress and read-lines, skill references/compress.md): defaults lines=25 (pass through up to this many lines unless longer than bytes=8192), max-lines=100 preview budget, line-bytes=400 clip; preview = first/middle/last three lines + error/warning/verdict lines with original numbers; artifact saved byte for byte; read-lines recovers exact ranges. The owner 500 lines is only an illustration, NOT a default. A one-line JSON result shows an outline plus a pretty copy instead.",
+          "Caveats if asked: off until switched on (config input-compress on); a failing Claude command (non-zero exit) is delivered in full and not replaced; the preview can omit lines the agent needs, hence read-lines. Large run: 13 decisions, 5 compressed, 83.9 KB to 40.2 KB (est ~11.2K tokens, bytes/4); in the spec + diagram trial: 0 compressed. rg -n toJson: 106,283 to 14,670 B (-86.2%)."
+        ]
       },
-      {
-        say: ["<span class=\"spk\">SAY</span>Reveal now: terminal 2 was running ctx-optimize, terminal 1 was not. Everything you just saw is what it does. Three things: the code graph, used when the agent chooses to; output shrink, a hook on large tool results; image shrink, a hook before an image is sent."],
-        do: ["Compression hooks are off by default and are switched on in config (ctx-optimize config input-compress on).","First time the name ctx-optimize appears on the deck. Say the 2.47 s setup for terminal 2 was counted separately."]
+      "act1-image": {
+        "say": [
+          "<span class=\"spk\">SAY</span>Image shrink, side by side. Normal: the agent reads a 1920 by 1080 screenshot and the original goes up as input, about 2,691 image tokens by the estimate. With image optimization: a hook swaps in a smaller copy, long edge 640, same shape, same format: 640 by 360, about 299 image tokens, roughly 89 percent fewer by the estimate. Image tokens follow the pixel size, not the file size. Your original file is untouched."
+        ],
+        "do": [
+          "Verified in ctx-optimize source (internal/imgshrink, hook_pretool.go) and help: a pre-tool hook on an image read (Claude Read; Devin read/view_image) rewrites the path to a shrunk copy when the long edge is over the cap (default 1024, config image-max-edge). Aspect ratio kept; deterministic area-average (box) resize; re-encoded in the same format (JPEG quality 85 / PNG); copy stored by content hash under the store artifacts/images, removed after 7 days; the original is never touched.",
+          "Tokens vs bytes: the source states image tokens follow pixel dimensions, not file bytes, so never quote a byte size as a token count. The only token figure is the estimate ceil(w/28) x ceil(h/28): 69x39 = 2,691 and 37x21 = 777 (-71.1%, ctx-ab-demo/BENCHMARK_TABLES.md; seen live in compress.ndjson). Not a tokenizer count, not a bill. No OCR.",
+          "Passes through unchanged: already within the cap; GIF, WebP, BMP, TIFF, HEIC; corrupt files; files over 64 MB or 40 million pixels. @file mentions and pasted images are attached before any hook runs and are NOT shrunk. Fine text can blur at 1024: raise the edge (for example --edge 1568). Off until switched on (config input-compress image on).",
+          "Latency: a smaller image may mean less to process; possibility only, no measurement, no number. Do not quote 55 to 60% billed savings: that line in SPEAKER_SCRIPT.md is not verified here. In the spec + diagram trial this was the only mechanism that fired.",
+          "Bytes vs tokens, concrete: in the offline fixture the shrunk copy is 145,680 B against 81,294 B for the original, larger in bytes but fewer tokens (2,691 to 777, estimate). Source: demo-cost-of-knowing/fallback/results.md. Optional replay cue: cue sheet slides 12-13."
+        ]
       },
-      {
-        say: ["<span class=\"spk\">SAY</span>A design system already exists. How does a new project use it? Refer to the repo, copy the CSS, or publish components. Ask the room which one they would pick."],
-        do: ["Take a show of hands for each option. Do not judge the answers yet."]
+      "act1-reveal": {
+        "say": [
+          "<span class=\"spk\">SAY</span>Reveal now: terminal 2 was running ctx-optimize, terminal 1 was not. Everything you just saw is what it does. Three things: the code graph, used when the agent chooses to; output shrink, a hook on large tool results; image shrink, a hook before an image is sent."
+        ],
+        "do": [
+          "Compression hooks are off by default and are switched on in config (ctx-optimize config input-compress on).",
+          "First time the name ctx-optimize appears on the deck. Say the 2.47 s setup for terminal 2 was counted separately."
+        ]
       },
-      {
-        say: ["<span class=\"spk\">SAY</span>Three answers. Refer to the repo: fine for one project. Copy the CSS: with many projects every copy can drift. Publish a versioned library: one source, versions, a changelog, a good answer. Agents complement the library: it holds the parts, an agent answers questions about them."],
-        do: ["'Can drift' is reasoning, not a measurement. Say the library is good; do not argue against it."]
+      "act1-close": {
+        "say": [
+          "Don’t consume what you don’t need."
+        ],
+        "do": [
+          "Connect to the demo’s measured inputs and test results. Do not imply more reduction is always better.",
+          "Transition: We reduced what one agent needs to consume. What happens when three agents need the same knowledge?"
+        ]
       },
-      {
-        say: ["<span class=\"spk\">SAY</span>Three agents. Existing: company-design, the finished ABC Design System. New: hrms and cms, two React projects with temporary components. This is klark, a fork of Herdr, Apache-2.0."],
-        do: ["First time the name klark appears. Credit Herdr aloud.","Open the demo: klark session attach act2-klark (workspaces company-design, hrms, cms; one idle Claude agent each). Reset first if needed: act2-klark/reset-projects.sh. Dev servers: company :5170, hrms :5171, cms :5172."]
+      "act2-opening": {
+        "say": [
+          "We already have a company site. Now we’re building HRMS and CMS. How should the teams use the design that already exists?"
+        ],
+        "do": [
+          "Point to the existing site as the design reference. Take an answer or two, then advance to the three options: refer to the repo, copy the CSS, or publish components. Don’t reveal the design specialist or cache behavior here."
+        ]
       },
-      {
-        say: ["<span class=\"spk\">SAY</span>The new projects ask the design agent directly. Not one conversation: hrms and cms both ask company-design, and it answers each of them."],
-        do: ["Suggested: from hrms: klark msg send --wait-reply 90 act2-klark/company-design \"What should my employee table and leave form use?\" Same from cms about buttons and cards. Change wording freely.","Check addresses first: klark msg ls --local."]
+      "act2-options": {
+        "say": [
+          "<span class=\"spk\">SAY</span>Three answers. Refer to the repo: fine for one project. Copy the CSS: with many projects every copy can drift. Publish a versioned library: one source, versions, a changelog, a good answer. Agents complement the library: it holds the parts, an agent answers questions about them."
+        ],
+        "do": [
+          "'Can drift' is reasoning, not a measurement. Say the library is good; do not argue against it."
+        ]
       },
-      {
-        say: [],
-        do: ["STAGE CUE, NOT SPOKEN. Open Terminal: hrms and cms ask company-design (klark session attach act2-klark).","Show the reply arriving in hrms, then let hrms apply the ABC classes; reload http://localhost:5171.","Fallback: klark msg log -n 6, klark msg queue; still failing after ~90 s, press Next (rehearsal capture)."]
+      "act2-agents": {
+        "say": [
+          "<span class=\"spk\">SAY</span>Three agents. Existing: company-design, the finished ABC Design System. New: hrms and cms, two React projects with temporary components. This is klark, a fork of Herdr, Apache-2.0."
+        ],
+        "do": [
+          "First time the name klark appears. Credit Herdr aloud.",
+          "Open the demo: klark session attach act2-klark (workspaces company-design, hrms, cms; one idle Claude agent each). Reset first if needed: act2-klark/reset-projects.sh. Dev servers: company :5170, hrms :5171, cms :5172."
+        ]
       },
-      {
-        say: ["<span class=\"spk\">SAY</span>No human in the middle. Point at the reply. In our rehearsal the design-system agent also flagged a contrast problem that a person has to decide."],
-        do: ["Image is the rehearsal capture (it carries an overlay banner). A fresh capture without the banner is better if time allows.","In that capture the first send got no reply and was resent with --wait-reply: say so if it happens live."]
+      "act2-ask": {
+        "say": [
+          "<span class=\"spk\">SAY</span>The new projects ask the design agent directly. Not one conversation: hrms and cms both ask company-design, and it answers each of them."
+        ],
+        "do": [
+          "Suggested: from hrms: klark msg send --wait-reply 90 act2-klark/company-design \"What should my employee table and leave form use?\" Same from cms about buttons and cards. Change wording freely.",
+          "Check addresses first: klark msg ls --local."
+        ]
       },
-      {
-        say: [],
-        do: ["STAGE CUE, NOT SPOKEN. Open Terminal, then the browser. Full cue and fallback: rehearsal/cue-sheet-v1.md, slide 26.","Commands in order: (1) klark hub status  (2) klark expose url  (3) open http://127.0.0.1:7470 (or sh ~/klark-stage-demo/open-ui.sh, which checks /healthz first and then opens it). Show the agent list and one agent chat in the browser.","Seen today (read-only): klark hub status reported hub local http://127.0.0.1:7470 (reachable), machine LocalMacbookpro, linked yes; /healthz answered ok. klark expose url and the browser were not run in this review.","Fallback: hub down means start it (cue sheet, slide 27 section) or show the klark repo doc screenshots in ~/muthu/gitworkspace/klark/docs/screens/ and say they are not the live hub."]
-      },{
-        say: ["<span class=\"spk\">SAY</span>The hub is one container. Port 7470, plain HTTP, state in /data, one replica. Set the admin password. It can also sign in through LDAP."],
-        do: ["Source: klark docs/deploy.md and hub-go/README.md. Show, do not run.","Default admin password is adminadmin until HUB_ADMIN_PASSWORD is set: never expose it unauthenticated or on the public internet. No TLS in the container: keep it on the private network.","Image ghcr.io/muthuishere/klarkhub:latest is named in the README; not verified here."]
+      "act2-specialist-context": {
+        "say": [
+          "<span class=\"spk\">SAY</span>Act 1 reduced the cost of learning something. Act 2 reduces the cost of learning the same thing again. HRMS, CMS, and the next project can each read the design repo. Or they can ask the same specialist and get just the rules they need."
+        ],
+        "do": [
+          "Point left: repeat repo search/read and carry file excerpts in each project’s context. Point right: one persistent design session reads the source as needed; project sessions carry the question and the targeted reply.",
+          "Compare the same design requests on the same model. Baseline: each project explores the repo itself. Specialist path: projects ask the same persistent session. Count repository reads and tool calls. Keep cold setup and warm follow-ups separate.",
+          "Record uncached input, cache-write input, cache-read input, output tokens, and provider-reported cost if available. Sum usage for both the project agents and the specialist, including the specialist’s initial load. If using rates to calculate cost, label it an estimate, not actual spend.",
+          "The cache belongs to the model provider, not Klark. Hits depend on prefix stability, provider policies, and expiration; a cache read is still input. Do not treat the rounded 30k vs 10k example as a billing or latency result; it illustrates where design tokens are duplicated. The paper demonstrates provider-side reuse of recurring prompt segments, not savings from Klark. Do not claim the specialist never rereads."
+        ]
       },
-      {
-        say: ["<span class=\"spk\">SAY</span>Now the phone, over a private network: our own hub, our own VPN. Answer an agent while you are away."],
-        do: ["Show the owner's own authorised setup only. Hub address on the VPN is a placeholder until confirmed.","Known gap in the hub README: no quick-reply buttons for a blocked pane. Claim only what you show on screen."]
+      "act2-terminal": {
+        "say": [],
+        "do": [
+          "STAGE CUE, NOT SPOKEN. Open Terminal: hrms and cms ask company-design (klark session attach act2-klark).",
+          "Show the reply arriving in hrms, then let hrms apply the ABC classes; reload http://localhost:5171.",
+          "Fallback: klark msg log -n 6, klark msg queue; still failing after ~90 s, press Next (rehearsal capture)."
+        ]
       },
-      {
-        say: ["<span class=\"spk\">SAY</span>End of Act 2. Three agents, talking to each other, reachable from a browser or a phone."],
-        do: ["Recap only. Keep it short."]
+      "act2-no-relay": {
+        "say": [
+          "<span class=\"spk\">SAY</span>No human in the middle. Point at the reply. In our rehearsal the design-system agent also flagged a contrast problem that a person has to decide."
+        ],
+        "do": [
+          "Image is the rehearsal capture (it carries an overlay banner). A fresh capture without the banner is better if time allows.",
+          "In that capture the first send got no reply and was resent with --wait-reply: say so if it happens live."
+        ]
       },
-      {
-        say: ["<span class=\"spk\">SAY</span>Act 3. So far we asked. Now the agent watches."],
-        do: ["Switch klark session: klark session attach act3 (Act 3 runs in the klark session act3; Act 2 was act2-klark)."]
+      "act2-browser-cue": {
+        "say": [],
+        "do": [
+          "STAGE CUE, NOT SPOKEN. Open Terminal, then the browser. Full cue and fallback: rehearsal/cue-sheet-v1.md, slide 26.",
+          "Commands in order: (1) klark hub status  (2) klark expose url  (3) open http://127.0.0.1:7470 (or sh ~/klark-stage-demo/open-ui.sh, which checks /healthz first and then opens it). Show the agent list and one agent chat in the browser.",
+          "Seen today (read-only): klark hub status reported hub local http://127.0.0.1:7470 (reachable), machine LocalMacbookpro, linked yes; /healthz answered ok. klark expose url and the browser were not run in this review.",
+          "Fallback: hub down means start it (cue sheet, slide 27 section) or show the klark repo doc screenshots in ~/muthu/gitworkspace/klark/docs/screens/ and say they are not the live hub."
+        ]
       },
-      {
-        say: ["<span class=\"spk\">SAY</span>An agent feed: klark watches a command, a log, a file or a URL, and sends only the new lines to an agent. The agent responds on its own: fixes it, replies, or asks a person."],
-        do: ["klark feed: klark watches a command, log, file or URL and sends only the new lines to an agent with an instruction; the agent responds by itself (fix, reply, or ask a person). Demo is set up separately in the act3 session."]
+      "act2-hub": {
+        "say": [
+          "<span class=\"spk\">SAY</span>The hub is one container. Port 7470, plain HTTP, state in /data, one replica. Set the admin password. It can also sign in through LDAP."
+        ],
+        "do": [
+          "Source: klark docs/deploy.md and hub-go/README.md. Show, do not run.",
+          "Default admin password is adminadmin until HUB_ADMIN_PASSWORD is set: never expose it unauthenticated or on the public internet. No TLS in the container: keep it on the private network.",
+          "Image ghcr.io/muthuishere/klarkhub:latest is named in the README; not verified here."
+        ]
       },
-      {
-        say: [],
-        do: ["STAGE CUE, NOT SPOKEN. Open Terminal (klark session act3): show the feed and the agent responding. Then Next: the voice question."]
+      "act2-phone-hub": {
+        "say": [
+          "<span class=\"spk\">SAY</span>Now the phone, over a private network: our own hub, our own VPN. Answer an agent while you are away."
+        ],
+        "do": [
+          "Show the owner's own authorised setup only. Hub address on the VPN is a placeholder until confirmed.",
+          "Known gap in the hub README: no quick-reply buttons for a blocked pane. Claim only what you show on screen."
+        ]
       },
-      {
-        say: ["<span class=\"spk\">SAY</span>What if I do not want to type at all?"],
-        do: ["Pause. Hold the surprise: nothing about voice or phone earlier in the deck."]
+      "act2-close": {
+        "say": [
+          "Don’t move the knowledge. Move the question."
+        ],
+        "do": [
+          "Tie it to the real question and reply the audience just saw. Keep the package analogy: the library is the parts, the specialist answers questions about them.",
+          "Transition: We optimized the cost of the machine knowing something. What about the cost of my time when I’m typing, switching terminals, and deciding what happens next?"
+        ]
       },
-      {
-        say: [],
-        do: ["Live demo. Run it directly; nothing on the slides."]
+      "act3-opening": {
+        "say": [
+          "We have been optimizing the cost of tokens. But how much is your time worth?"
+        ],
+        "do": [
+          "Pause. Contrast time spent actively checking and switching with total time the model runs. Don’t assume all idle time is wasted or promise a number."
+        ]
       },
-      {
-        say: ["<span class=\"spk\">MUTHU</span>Everything you saw tonight, you saw being built."],
-        do: ["Black screen. Say the line once. Wait three seconds."]
+      "act3-control-layer": {
+        "say": [
+          "Before, I type, swap panes, and read each agent. Now I ask from my phone. A conversational assistant selects the relevant agents through Deemwar Terminal MCP; Klark and the agents are still doing the work on the host PC."
+        ],
+        "do": [
+          "Read the diagram from top to bottom. One shared MCP gateway exposes supported operations, not one MCP server per agent.",
+          "Jarvis only as an optional spoken analogy. Voice input and asynchronous work are different. The model still takes time; we’re reducing active operating time and context-switching, not promising lower token cost."
+        ]
       },
-      {
-        say: ["<span class=\"spk\">MUTHU</span>Left: hrms and cms before the talk. Temporary components, hard-coded colours. Right: the same apps, live, now. The agents asked the design agent and applied it. No one copied the CSS. No one passed a message."],
-        do: ["Right side is a live iframe of localhost:5171 / :5172: dev servers must be running. Only true if the hrms and cms agents really applied the design during Act 2; if not, skip this slide.","Before images: deck/images/before-hrms.png, before-cms.png (captured from the template)."]
+      "act3-feed": {
+        "say": [
+          "<span class=\"spk\">SAY</span>An agent feed: klark watches a command, a log, a file or a URL, and sends only the new lines to an agent. The agent responds on its own: fixes it, replies, or asks a person."
+        ],
+        "do": [
+          "klark feed: klark watches a command, log, file or URL and sends only the new lines to an agent with an instruction; the agent responds by itself (fix, reply, or ask a person). Demo is set up separately in the act3 session.",
+          "Keep this as a short prelude on the PC. Skip the optional rehearsal sequence if timing is tight; the phone controlling multiple agents is the central Act 3 demo."
+        ]
       },
-      {
-        say: ["<span class=\"spk\">SHAAMA</span>At the start we asked: where is your budget going? Into knowing. Pay for it once, and every agent after that just asks."],
-        do: ["Act 1 meter: 1,350,941 vs 535,501 input tokens, one run each."]
+      "act3-feed-cue": {
+        "say": [],
+        "do": [
+          "STAGE CUE, NOT SPOKEN. Open Terminal (klark session act3): show the feed and the agent responding. Then Next: the voice question.",
+          "Only demonstrate the feed if the host and demo session are ready. If not, go directly to the phone reveal."
+        ]
       },
-      {
-        say: ["<span class=\"spk\">MUTHU</span>The Cost of Knowing. Thank you."],
-        do: ["Same frame as slide 1: the loop closes. Then questions.","Q&A cheat sheet: 23/24 = both OFF & ON missed the exact same 1 edge check; +24% tiny task = ~900 turn-1 prefix tokens; image -71% = pixel-tile estimate before provider resize caps."]
+      "act3-phone-reveal": {
+        "say": [
+          "What if I don’t want to type?"
+        ],
+        "do": [
+          "Put down the keyboard. Take out the phone; leave the host PC/projector visible so the audience can see where work happens."
+        ]
+      },
+      "act3-voice-demo": {
+        "say": [],
+        "do": [
+          "0–2 min. Discover: “What agents are available in Deemwar Terminal?” Say only what the tool returns. Confirm host, authentication, audio, and visible terminal panes in rehearsal.",
+          "2–5 min. Ask and switch: “What’s happening in MuthuOSS?” then “What is Postquant trying to achieve, and where are we now?” Summarize actual results and what remains uncertain.",
+          "5–9 min. Delegate a bounded read-only review using a verified workflow: current implementation, gaps, and next steps. Direct spawning by the MCP gateway is not established. If rehearsed and authorized, ask an existing coordinator to create isolated agents or worktrees; otherwise use already-running agents and accurately describe what was started. No publish, merge, external messages, or irreversible actions.",
+          "9–11 min. Decide: “What do I need to decide? Tell me the important things, not all the terminal output.” Announce what is complete versus only dispatched.",
+          "Fallback: if the host or mobile connection is offline, use a pre-approved, verified recording if available. Otherwise walk through the architecture with the scripted questions and explicitly call it a simulated walkthrough. Do not fabricate replies or costs. AOS is optional and only if rehearsed."
+        ]
+      },
+      "act3-close": {
+        "say": [
+          "Don’t operate agents. Lead them."
+        ],
+        "do": [
+          "Moving from operating individual agents to leading a team means setting direction, delegating work, evaluating results, and making decisions. Voice is the interface, not the point. Your engineering judgment still matters.",
+          "If the live connection failed, state explicitly what was a fallback before delivering this payoff."
+        ]
+      },
+      "twist-built": {
+        "say": [
+          "<span class=\"spk\">MUTHU</span>Everything you saw tonight, you saw being built."
+        ],
+        "do": [
+          "Black screen. Say the line once. Wait three seconds."
+        ]
+      },
+      "twist-before-after": {
+        "say": [
+          "<span class=\"spk\">MUTHU</span>Left: hrms and cms before the talk. Temporary components, hard-coded colours. Right: the same apps, live, now. The agents asked the design agent and applied it. No one copied the CSS. No one passed a message."
+        ],
+        "do": [
+          "Right side is a live iframe of localhost:5171 / :5172: dev servers must be running. Only true if the hrms and cms agents really applied the design during Act 2; if not, skip this slide.",
+          "Before images: deck/images/before-hrms.png, before-cms.png (captured from the template)."
+        ]
+      },
+      "twist-budget": {
+        "say": [
+          "At the start we asked where your budget goes. Some of it goes into knowing. We can spend it more carefully, reuse what we’ve learned, and spend less of our own attention getting the next answer."
+        ],
+        "do": [
+          "The numbers on this slide are the Act 1 recorded comparison; they are not a measured result for Act 2 or Act 3."
+        ]
+      },
+      "principles-recap": {
+        "say": [
+          "We started by asking what it costs a machine to know something. We end by asking what it costs us to know something, and what we’d rather do with our time."
+        ],
+        "do": [
+          "Show only after the existing visual twist. The next slide returns to the original title and presenter names."
+        ]
+      },
+      "thank-you": {
+        "say": [
+          "<span class=\"spk\">MUTHU</span>The Cost of Knowing. Thank you."
+        ],
+        "do": [
+          "Same frame as slide 1: the loop closes. Then questions.",
+          "Q&A cheat sheet: 23/24 = both OFF & ON missed the exact same 1 edge check; +24% tiny task = ~900 turn-1 prefix tokens; image -71% = pixel-tile estimate before provider resize caps."
+        ]
+      },
+      "bridge-act2-act3": {
+        "say": [
+          "The agents can ask each other. But I’m still the one typing, switching panes, and figuring out what needs my attention."
+        ],
+        "do": [
+          "Keep the phone out of sight until the live-demo reveal."
+        ]
       }
-
-    ];
+    };
 
     let swSec = 0, swTimer = null;
     function fmtTime(s) {
@@ -958,7 +1311,7 @@
       document.getElementById('progress').style.width = pct + '%';
       const t = slides[idx].dataset.time || '';
       document.getElementById('slideMeta').textContent = `${idx + 1} / ${slides.length}`;
-      const sc = SCRIPTS[idx] || { say: [], do: [] };
+      const sc = SCRIPTS[slides[idx].dataset.slideId] || { say: [], do: [] };
       document.getElementById('scriptTitle').textContent = `Script · ${idx + 1} / ${slides.length}`;
       document.getElementById('scriptTime').textContent = t;
       document.getElementById('scriptSay').innerHTML = sc.say.map(p => `<p>${p}</p>`).join('');
@@ -1040,6 +1393,13 @@
     openSlideFromHash();
   </script>
 <script>
+  if (new URLSearchParams(location.search).get('live') === '1') {
+    document.querySelectorAll('iframe[data-stage-url]').forEach(frame => {
+      frame.previousElementSibling.hidden = true;
+      frame.src = frame.dataset.stageUrl;
+      frame.hidden = false;
+    });
+  }
   const previewSizes = new ResizeObserver((entries) => {
     for (const entry of entries) {
       const width = entry.contentRect.width;
