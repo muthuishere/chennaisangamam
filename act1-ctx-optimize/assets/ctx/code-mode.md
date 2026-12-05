@@ -3,7 +3,8 @@
 
 This repo has a ctx-optimize code graph. Work fast, in few turns:
 
-1. Before reading any code, run ONE Code Mode program from the `gson` folder that finds and plans in one go:
+0. First, invoke the `ctx-optimize` skill with the Skill tool and follow it.
+1. Then, before reading any code, run ONE Code Mode program from the `gson` folder that finds and plans in one go:
    ```
    cd gson && ctx-optimize code run - --input '{"terms":"nesting limit json reader","symbols":["GsonBuilder.create","Gson.newJsonReader","Gson.newJsonWriter","JsonTreeReader","JsonTreeWriter"]}' --json <<'JS'
    import { planEdits } from "ctx:edit"
