@@ -287,7 +287,7 @@
     .twist-row .cap { font-size:.7rem; color:#a9a196; text-align:center; }
 
     /* Keep slide scrolling separate from left/right navigation gestures. */
-    .deck { touch-action: pan-y pinch-zoom; }
+    .deck, .slide { touch-action: pan-y pinch-zoom; }
     .slide { user-select: none; -webkit-user-select: none; }
     .slide code, .slide input, .slide textarea { user-select: text; -webkit-user-select: text; }
 
@@ -975,23 +975,42 @@
     // A horizontal swipe/drag advances one page; vertical swipes can scroll the slide.
     const deck = document.getElementById('deck');
     let dragStart = null;
+    let swipeStart = null;
+    const isInteractive = target => target.closest('button, a, input, select, textarea, code, [contenteditable]');
+    function moveSlideFromGesture(start, x, y) {
+      const dx = x - start.x;
+      const dy = y - start.y;
+      const threshold = Math.min(80, Math.max(48, innerWidth * 0.12));
+      if (Math.abs(dx) >= threshold && Math.abs(dx) > 1.4 * Math.abs(dy)) go(dx < 0 ? 1 : -1);
+    }
+
+    deck.addEventListener('touchstart', (e) => {
+      swipeStart = null;
+      if (e.touches.length !== 1 || isInteractive(e.target)) return;
+      const touch = e.changedTouches[0];
+      // Leave gestures from the edge to the browser and OS.
+      if (!touch || touch.clientX < 20 || touch.clientX > innerWidth - 20) return;
+      swipeStart = { id: touch.identifier, x: touch.clientX, y: touch.clientY };
+    }, { passive: true });
+    deck.addEventListener('touchend', (e) => {
+      if (!swipeStart) return;
+      const touch = Array.from(e.changedTouches).find(t => t.identifier === swipeStart.id);
+      if (touch) moveSlideFromGesture(swipeStart, touch.clientX, touch.clientY);
+      swipeStart = null;
+    }, { passive: true });
+    deck.addEventListener('touchcancel', () => { swipeStart = null; });
+
     deck.addEventListener('pointerdown', (e) => {
-      if (!e.isPrimary) { dragStart = null; return; }
-      if (e.button !== 0 || e.target.closest('button, a, input, select, textarea, code, [contenteditable]')) return;
-      // Leave touch gestures from the screen edge to the browser and OS.
-      if (e.pointerType === 'touch' && (e.clientX < 20 || e.clientX > innerWidth - 20)) return;
+      if (e.pointerType === 'touch' || !e.isPrimary || e.button !== 0 || isInteractive(e.target)) return;
       dragStart = { id: e.pointerId, x: e.clientX, y: e.clientY };
     });
     window.addEventListener('pointerup', (e) => {
       if (!dragStart || e.pointerId !== dragStart.id) return;
-      const dx = e.clientX - dragStart.x;
-      const dy = e.clientY - dragStart.y;
+      moveSlideFromGesture(dragStart, e.clientX, e.clientY);
       dragStart = null;
-      const threshold = Math.min(80, Math.max(48, innerWidth * 0.12));
-      if (Math.abs(dx) >= threshold && Math.abs(dx) > 1.4 * Math.abs(dy)) go(dx < 0 ? 1 : -1);
     });
     window.addEventListener('pointercancel', () => { dragStart = null; });
-    window.addEventListener('blur', () => { dragStart = null; });
+    window.addEventListener('blur', () => { dragStart = null; swipeStart = null; });
     deck.addEventListener('dragstart', (e) => { if (e.target.matches('img')) e.preventDefault(); });
 
     document.querySelectorAll('button').forEach((b) => {
