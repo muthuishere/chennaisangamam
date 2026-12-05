@@ -354,23 +354,6 @@
       .timer-bar button { min-width: 40px; min-height: 38px; }
       .script-body { padding: 0.75rem; min-height: 0; overflow-wrap: anywhere; }
     }
-
-    /* Act 2: two ways the same design knowledge reaches three projects. */
-    .context-diagram { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; width:min(1080px,100%); text-align:left; }
-    .context-path { display:grid; align-content:start; gap:.55rem; padding:1rem; min-width:0; border:1px solid var(--dw-border); border-radius:var(--dw-radius-card); background:var(--dw-surface-raised); }
-    .context-path.shared { border-color:var(--dw-success); }
-    .context-path h3 { margin:0; color:var(--dw-text); font:700 clamp(1.15rem,2vw,1.55rem)/1.15 var(--dw-font-serif); }
-    .context-path ol { display:grid; gap:.35rem; list-style:none; margin:.15rem 0; padding:0; }
-    .context-path li { display:grid; grid-template-columns:minmax(4.75rem,1fr) auto minmax(0,1.6fr); gap:.3rem; align-items:center; padding:.35rem .45rem; background:var(--dw-surface); border:1px solid var(--dw-border); border-radius:var(--dw-radius-control); font-size:.87rem; }
-    .context-arrow { color:var(--dw-accent); font-family:var(--dw-font-mono); }
-    .context-path.shared .context-arrow { color:var(--dw-success); }
-    .context-path p { margin:0; color:var(--dw-text-muted); font-size:.83rem; line-height:1.35; }
-    .context-owner { padding:.4rem .45rem; border-left:3px solid var(--dw-success); }
-    .context-slide .one-liner { color:var(--dw-text); font-weight:600; }
-    @media (max-width: 860px) {
-      .context-diagram { grid-template-columns:minmax(0,1fr); gap:.55rem; }
-      .context-path { padding:.65rem; gap:.35rem; }
-    }
   </style>
 </head>
 <body>
@@ -588,7 +571,7 @@
 
     <!-- 14 · Recap -->
     <!-- 15 · the question -->
-    <section class="slide" data-time="17:30–18:25">
+    <section class="slide" data-time="17:30–18:50">
       <div class="kicker">Act 2 · A question</div>
       <h2>A design system already exists.<br/>How does a new project use it?</h2>
       <div class="cols-3">
@@ -597,35 +580,6 @@
         <div class="col"><span class="num">03</span><span class="title">Publish components</span><span class="desc">Ship it as a package every project installs</span></div>
       </div>
       <p class="one-liner">Which one would you pick, and what does it cost you later?</p>
-    </section>
-
-
-    <!-- Act 2 · Repeated context vs. a shared specialist -->
-    <section class="slide context-slide" data-time="18:25–18:50">
-      <div class="kicker">Act 2 · The cost of knowing</div>
-      <h2>Who reads the design system?</h2>
-      <div class="context-diagram">
-        <div class="context-path">
-          <h3>Every project reads the repo</h3>
-          <ol aria-label="Separate lookups in each project">
-            <li><strong>HRMS</strong><span class="context-arrow" aria-hidden="true">→</span><span>Search + read design files</span></li>
-            <li><strong>CMS</strong><span class="context-arrow" aria-hidden="true">→</span><span>Search + read design files</span></li>
-            <li><strong>New project</strong><span class="context-arrow" aria-hidden="true">→</span><span>Search + read design files</span></li>
-          </ol>
-          <p>Each project does its own lookups. The file excerpts can add to each conversation’s context.</p>
-        </div>
-        <div class="context-path shared">
-          <h3>Projects ask one design agent</h3>
-          <ol aria-label="Focused questions and replies">
-            <li><strong>HRMS</strong><span class="context-arrow" aria-hidden="true">↔</span><span>“Which table rules?”</span></li>
-            <li><strong>CMS</strong><span class="context-arrow" aria-hidden="true">↔</span><span>“Which button and card?”</span></li>
-            <li><strong>New project</strong><span class="context-arrow" aria-hidden="true">↔</span><span>Ask for the rules it needs</span></li>
-          </ol>
-          <p class="context-owner"><strong>One design session:</strong> looks up tokens, components, and accessibility rules. Returns just the answer.</p>
-          <p>Eligible shared context can be written to cache, then read again while the matching prefix is still cached.</p>
-        </div>
-      </div>
-      <p class="one-liner">Bring the question to the knowledge.</p>
     </section>
 
     <!-- 17 · the three answers, combined -->
@@ -791,7 +745,7 @@
   <aside class="script-drawer" id="scriptDrawer" aria-label="Co-presenter practice script">
     <div class="script-head">
       <div>
-        <strong id="scriptTitle">Script · 1 / 33</strong>
+        <strong id="scriptTitle">Script · 1 / 8</strong>
         <div id="scriptTime" style="font-size:0.8rem;color:var(--dw-text-muted);">00–02 min</div>
       </div>
       <div class="timer-bar">
@@ -816,7 +770,7 @@
   <div class="progress" id="progress"></div>
   <div class="footer">
     <div class="footer-credit">The Cost of Knowing · Muthukumaran Navaneethakrishnan &amp; Shaama Manoharan · 5 Dec 2026</div>
-    <div id="slideMeta" aria-live="polite">1 / 33</div>
+    <div id="slideMeta" aria-live="polite">1 / 32</div>
     <nav class="nav-btns" aria-label="Slide navigation">
       <button type="button" onclick="cycleTheme()" id="themeBtn">Theme: paper</button>
       <button type="button" onclick="toggleScript()" id="scriptBtn">Script: off</button>
@@ -894,10 +848,6 @@
       {
         say: ["<span class=\"spk\">SAY</span>A design system already exists. How does a new project use it? Refer to the repo, copy the CSS, or publish components. Ask the room which one they would pick."],
         do: ["Take a show of hands for each option. Do not judge the answers yet."]
-      },
-      {
-        say: ["<span class=\"spk\">SAY</span>If HRMS reads the repo, then CMS reads it, and then a third project reads it, every new project does its own lookup. The file results can stay in each conversation as it grows. Instead, keep one design session. Send it a question, and get back the exact classes, tokens, and rules you need."],
-        do: ["Point left at repeated repo searches and reads, then right at the same specialist answering all three projects. The repo reference itself is not the cost; retrieval, interpretation, and carried-forward context are.", "Cache is the model provider’s, not Klark’s. An eligible prefix may get a cache write and later cache reads; a cache hit still counts as input. The specialist may reread files as needed. Act 2 shows the messaging pattern, not measured cache savings."]
       },
       {
         say: ["<span class=\"spk\">SAY</span>Three answers. Refer to the repo: fine for one project. Copy the CSS: with many projects every copy can drift. Publish a versioned library: one source, versions, a changelog, a good answer. Agents complement the library: it holds the parts, an agent answers questions about them."],
